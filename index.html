@@ -52,61 +52,66 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-stone-200 select-none">
+<body class="bg-stone-200 select-none overflow-hidden">
 
-  <!-- Çakışmasız, Ferah Üst Menü -->
-  <div class="fixed top-0 left-0 right-0 z-[1000] p-3 pointer-events-none">
-    <div class="flex items-center justify-between gap-2 pointer-events-auto max-w-xl mx-auto w-full">
-      <!-- Sol: Büyüteç Butonu & Açılır Arama Çubuğu -->
-      <div id="searchWrapper" class="flex items-center gap-2">
-        <button type="button" id="toggleSearchBtn" title="Ağaç veya Meyve Ara" class="bg-white shadow-lg rounded-2xl w-11 h-11 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer shrink-0">
-          <i id="searchToggleIcon" class="fa-solid fa-magnifying-glass text-base"></i>
-        </button>
+  <!-- 2 Satırlı Çakışmasız Üst Menü -->
+  <div class="fixed top-0 left-0 right-0 z-[1000] p-3 pointer-events-none flex flex-col gap-2">
+    <!-- 1. Satır: Sadece İkonlar (Sağa Hizalı) -->
+    <div class="flex items-center justify-end gap-1.5 pointer-events-auto max-w-xl mx-auto w-full">
+      <button type="button" id="leaderboardBtn" title="Liderlik Tablosu" class="bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-amber-500 active:scale-95 cursor-pointer shrink-0">
+        <i class="fa-solid fa-trophy text-sm"></i>
+      </button>
 
-        <div id="searchBarBox" class="hidden flex-1 bg-white shadow-lg rounded-2xl px-3.5 h-11 flex items-center gap-2 border border-green-500 min-w-0">
-          <input id="searchInput" type="text" placeholder="Tür veya konum ara..." class="w-full bg-transparent text-sm outline-none text-stone-800" />
-          <button type="button" id="clearSearchBtn" class="text-stone-400 hover:text-stone-700 text-sm cursor-pointer shrink-0">
-            <i class="fa-solid fa-circle-xmark"></i>
-          </button>
-        </div>
-      </div>
+      <button type="button" id="favoritesBtn" title="Kaydettiğim Ağaçlar" class="hidden bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer relative shrink-0">
+        <i class="fa-solid fa-bookmark text-sm"></i>
+        <span id="favBadgeCount" class="hidden absolute -top-1 -right-1 bg-amber-400 text-amber-950 text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
+      </button>
 
-      <!-- Sağ: Kupa, Favoriler, Bildirim, Profil -->
-      <div id="topRightActions" class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="leaderboardBtn" title="Liderlik Tablosu" class="bg-white shadow-lg rounded-2xl w-10 h-11 border border-stone-200 flex items-center justify-center text-amber-500 active:scale-95 cursor-pointer shrink-0">
-          <i class="fa-solid fa-trophy text-sm"></i>
-        </button>
+      <button type="button" id="notifBtn" title="Bildirimler" class="hidden bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-stone-700 active:scale-95 cursor-pointer relative shrink-0">
+        <i class="fa-solid fa-bell text-sm"></i>
+        <span id="notifBadgeCount" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
+      </button>
 
-        <button type="button" id="favoritesBtn" title="Kaydettiğim Ağaçlar" class="hidden bg-white shadow-lg rounded-2xl w-10 h-11 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer relative shrink-0">
-          <i class="fa-solid fa-bookmark text-sm"></i>
-          <span id="favBadgeCount" class="hidden absolute -top-1 -right-1 bg-amber-400 text-amber-950 text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
-        </button>
+      <button type="button" id="profileBtn" class="bg-white shadow-lg rounded-2xl px-2.5 py-1.5 h-10 border border-stone-200 flex items-center gap-1.5 text-xs font-bold text-stone-800 active:scale-95 cursor-pointer relative shrink-0">
+        <img id="topBarAvatar" class="hidden w-6 h-6 rounded-full object-cover border border-green-600 bg-green-50" />
+        <span id="userRankIcon">👤</span>
+        <span id="userBadgeText" class="max-w-[75px] truncate">Giriş</span>
+        <span id="adminAlertDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+      </button>
+    </div>
 
-        <button type="button" id="notifBtn" title="Bildirimler" class="hidden bg-white shadow-lg rounded-2xl w-10 h-11 border border-stone-200 flex items-center justify-center text-stone-700 active:scale-95 cursor-pointer relative shrink-0">
-          <i class="fa-solid fa-bell text-sm"></i>
-          <span id="notifBadgeCount" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
-        </button>
+    <!-- 2. Satır: Büyüteç Arama + Olgunlar Filtresi -->
+    <div class="flex items-center gap-2 pointer-events-auto max-w-xl mx-auto w-full">
+      <button type="button" id="toggleSearchBtn" title="Ağaç veya Meyve Ara" class="bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer shrink-0">
+        <i id="searchToggleIcon" class="fa-solid fa-magnifying-glass text-sm"></i>
+      </button>
 
-        <button type="button" id="profileBtn" class="bg-white shadow-lg rounded-2xl px-2.5 py-2 h-11 border border-stone-200 flex items-center gap-1.5 text-xs font-bold text-stone-800 active:scale-95 cursor-pointer relative shrink-0">
-          <img id="topBarAvatar" class="hidden w-6 h-6 rounded-full object-cover border border-green-600 bg-green-50" />
-          <span id="userRankIcon">👤</span>
-          <span id="userBadgeText" class="max-w-[60px] truncate">Giriş</span>
-          <span id="adminAlertDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+      <div id="searchBarBox" class="hidden flex-1 bg-white shadow-lg rounded-2xl px-3 h-10 flex items-center gap-2 border-2 border-green-500 min-w-0">
+        <input id="searchInput" type="text" placeholder="Erik, limon, park..." class="w-full bg-transparent text-xs sm:text-sm outline-none text-stone-800" />
+        <button type="button" id="clearSearchBtn" title="Aramayı Temizle" class="text-stone-400 hover:text-red-600 text-sm cursor-pointer shrink-0">
+          <i class="fa-solid fa-circle-xmark"></i>
         </button>
       </div>
+
+      <button type="button" id="onlyRipeFilterBtn" class="bg-white text-emerald-800 border border-stone-200 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95">
+        <span>🟢 Olgunlar</span>
+      </button>
+    </div>
+
+    <!-- Aktif Filtre Hatırlatıcı Hap Buton (Arama veya Olgunlar açıkken görünür) -->
+    <div id="activeFilterBanner" class="hidden flex justify-center pointer-events-auto max-w-xl mx-auto w-full">
+      <button type="button" id="resetAllFiltersBtn" class="bg-stone-900/90 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 cursor-pointer active:scale-95">
+        <span id="activeFilterLabel">Filtre aktif</span>
+        <span class="bg-amber-400 text-stone-950 font-extrabold px-2 py-0.5 rounded-full text-[10px]">Tümünü Göster ✕</span>
+      </button>
     </div>
   </div>
 
   <!-- Harita -->
   <div id="map"></div>
 
-  <!-- Sol Alt: Sadece Olgunlar Filtresi -->
-  <button type="button" id="onlyRipeFilterBtn" class="fixed bottom-24 left-4 z-[1000] bg-white text-emerald-800 border border-stone-200 shadow-xl h-11 px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95">
-    <span>🟢 Olgunlar</span>
-  </button>
-
   <!-- Sağ Alt: Konum Butonu -->
-  <button type="button" id="locateBtn" class="fixed bottom-24 right-4 z-[1000] bg-white shadow-xl w-11 h-11 rounded-full flex items-center justify-center text-green-700 border border-stone-200 active:scale-90 cursor-pointer">
+  <button type="button" id="locateBtn" class="fixed bottom-24 right-4 z-[1000] bg-white shadow-xl w-12 h-12 rounded-full flex items-center justify-center text-green-700 border border-stone-200 active:scale-90 cursor-pointer">
     <i class="fa-solid fa-location-crosshairs text-lg"></i>
   </button>
 
@@ -181,18 +186,18 @@
     </div>
   </div>
 
-  <!-- Ağaç Detay Modalı -->
+  <!-- Ağaç Detay Modalı (Taşma Korumalı & 2 Satırlı Buton Düzeni) -->
   <div id="detailModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end justify-center">
-    <div class="bg-white w-full max-w-xl rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="flex justify-between items-start gap-3 mb-3">
-        <div>
+    <div class="bg-white w-full max-w-xl box-border rounded-t-3xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto overflow-x-hidden shadow-2xl">
+      <div class="flex justify-between items-start gap-2 mb-3">
+        <div class="min-w-0 flex-1">
           <div class="flex flex-wrap gap-1.5 mb-1">
             <span id="detailStatusBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
             <span id="detailRipenessBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
             <span id="detailDateBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700"></span>
             <span id="detailDistBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700"></span>
           </div>
-          <h2 id="detailTitle" class="text-xl font-extrabold text-stone-900"></h2>
+          <h2 id="detailTitle" class="text-xl font-extrabold text-stone-900 truncate"></h2>
           <button type="button" id="detailAuthorBtn" class="text-xs text-green-700 font-bold underline mt-0.5 cursor-pointer flex items-center gap-1.5 text-left"></button>
         </div>
         <button type="button" id="closeDetailBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer shrink-0">
@@ -205,35 +210,33 @@
         <div id="detailGalleryThumbs" class="flex gap-2 mt-2"></div>
       </div>
 
-      <p id="detailNote" class="text-sm text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-100 mb-3"></p>
+      <p id="detailNote" class="text-sm text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-100 mb-3 break-words"></p>
 
-      <!-- Beğeni, Favoriye Kaydet & Durum Güncelleme -->
-      <div class="bg-stone-50 border border-stone-200 rounded-xl p-2.5 mb-3 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="likeTreeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer">
-              <i id="likeHeartIcon" class="fa-regular fa-heart text-sm"></i>
-              <span id="likeCountText">Beğen (0)</span>
-            </button>
-            <button type="button" id="favTreeBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer">
-              <i id="favBookmarkIcon" class="fa-regular fa-bookmark text-sm"></i>
-              <span id="favBtnText">Kaydet</span>
-            </button>
-          </div>
-          <div class="flex items-center gap-1 text-[11px]">
-            <button type="button" data-ripe="Olgun" class="ripe-update-btn bg-green-600 text-white px-2.5 py-1.5 rounded-lg font-bold cursor-pointer">Olgun</button>
-            <button type="button" data-ripe="Ham" class="ripe-update-btn bg-amber-500 text-white px-2.5 py-1.5 rounded-lg font-bold cursor-pointer">Ham</button>
-            <button type="button" data-ripe="Geçti" class="ripe-update-btn bg-stone-500 text-white px-2.5 py-1.5 rounded-lg font-bold cursor-pointer">Geçti</button>
-          </div>
+      <!-- Beğeni, Favoriye Kaydet & Durum Güncelleme (2 Satır) -->
+      <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 mb-3 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="likeTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
+            <i id="likeHeartIcon" class="fa-regular fa-heart text-sm"></i>
+            <span id="likeCountText">Beğen (0)</span>
+          </button>
+          <button type="button" id="favTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
+            <i id="favBookmarkIcon" class="fa-regular fa-bookmark text-sm"></i>
+            <span id="favBtnText">Kaydet</span>
+          </button>
         </div>
-        <div id="ripenessTimerHint" class="text-[11px] text-stone-500 font-medium text-right"></div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <button type="button" data-ripe="Olgun" class="ripe-update-btn bg-green-600 text-white py-2 rounded-xl font-bold cursor-pointer">🟢 Olgun</button>
+          <button type="button" data-ripe="Ham" class="ripe-update-btn bg-amber-500 text-white py-2 rounded-xl font-bold cursor-pointer">🟡 Ham</button>
+          <button type="button" data-ripe="Geçti" class="ripe-update-btn bg-stone-500 text-white py-2 rounded-xl font-bold cursor-pointer">⚪ Geçti</button>
+        </div>
+        <div id="ripenessTimerHint" class="text-[11px] text-stone-500 font-medium text-center"></div>
       </div>
 
       <!-- Konum Doğrulama & Şikayet -->
       <div class="bg-green-50 border border-green-200 rounded-2xl p-3.5 mb-3">
-        <div class="flex justify-between items-center mb-2">
+        <div class="flex justify-between items-center gap-2 mb-2">
           <span class="text-xs font-bold text-green-900">Ağacın yanındaysan doğrula:</span>
-          <span id="verifyCounts" class="text-xs font-semibold text-green-700">0 Onay · 0 Şikayet</span>
+          <span id="verifyCounts" class="text-xs font-semibold text-green-700 shrink-0">0 Onay · 0 Şikayet</span>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="verifyYesBtn" class="bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
@@ -274,7 +277,7 @@
     </div>
   </div>
 
-  <!-- Ağaç Ekleme Modalı (Sınırsız Tür Seçimi & Canlı Pin Önizleme) -->
+  <!-- Ağaç Ekleme Modalı -->
   <div id="addModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
       <div class="flex justify-between items-center mb-4">
@@ -657,26 +660,46 @@
       cocoModel: null
     };
 
-    // Açılır-Kapanır Büyüteç Arama Kontrolü (Sağdaki ikonlarla asla çakışmaz)
+    // Aktif Filtre Hatırlatıcı Hap & Büyüteç Durum Yönetimi
+    window.syncFilterUI = function() {
+      const searchVal = document.getElementById("searchInput").value.trim();
+      const isRipe = window.appState.onlyFreshRipe;
+      const toggleBtn = document.getElementById("toggleSearchBtn");
+      const banner = document.getElementById("activeFilterBanner");
+      const label = document.getElementById("activeFilterLabel");
+
+      // Arama kelimesi varsa büyüteç butonu sarı-yeşil vurgulu kalsın
+      if (searchVal.length > 0) {
+        toggleBtn.className = "bg-amber-400 text-amber-950 shadow-lg rounded-2xl w-10 h-10 border border-amber-500 flex items-center justify-center active:scale-95 cursor-pointer shrink-0";
+      } else {
+        toggleBtn.className = "bg-white text-green-700 shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center active:scale-95 cursor-pointer shrink-0";
+      }
+
+      // Herhangi bir filtre açıksa harita üst ortasında "Tümünü Göster ✕" hapını göster
+      const parts = [];
+      if (searchVal) parts.push(`"${searchVal}"`);
+      if (isRipe) parts.push("🟢 Olgunlar");
+
+      if (parts.length > 0) {
+        label.textContent = `Filtre: ${parts.join(" + ")}`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    };
+
     window.setSearchBarOpen = function(isOpen) {
       window.appState.searchOpen = isOpen;
-      const wrapper = document.getElementById("searchWrapper");
       const box = document.getElementById("searchBarBox");
-      const rightActions = document.getElementById("topRightActions");
       const input = document.getElementById("searchInput");
 
       if (isOpen) {
-        wrapper.classList.add("flex-1");
         box.classList.remove("hidden");
-        rightActions.classList.add("hidden");
         input.focus();
       } else {
-        wrapper.classList.remove("flex-1");
         box.classList.add("hidden");
-        rightActions.classList.remove("hidden");
-        input.value = "";
-        if (window.renderMarkers) window.renderMarkers();
       }
+      window.syncFilterUI();
     };
 
     document.getElementById("toggleSearchBtn").addEventListener("click", () => {
@@ -684,7 +707,18 @@
     });
 
     document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
       window.setSearchBarOpen(false);
+      if (window.renderMarkers) window.renderMarkers();
+    });
+
+    document.getElementById("resetAllFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      window.appState.onlyFreshRipe = false;
+      const ripeBtn = document.getElementById("onlyRipeFilterBtn");
+      ripeBtn.className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
+      window.setSearchBarOpen(false);
+      if (window.renderMarkers) window.renderMarkers();
     });
 
     window.getRipenessStatus = function(tree) {
@@ -974,10 +1008,11 @@
       window.appState.onlyFreshRipe = !window.appState.onlyFreshRipe;
       const btn = document.getElementById("onlyRipeFilterBtn");
       if (window.appState.onlyFreshRipe) {
-        btn.className = "fixed bottom-24 left-4 z-[1000] bg-emerald-600 text-white border border-emerald-700 shadow-xl h-11 px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95";
+        btn.className = "bg-emerald-600 text-white border border-emerald-700 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
       } else {
-        btn.className = "fixed bottom-24 left-4 z-[1000] bg-white text-emerald-800 border border-stone-200 shadow-xl h-11 px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95";
+        btn.className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
       }
+      window.syncFilterUI();
       if (window.renderMarkers) window.renderMarkers();
     });
 
@@ -1012,6 +1047,7 @@
     document.getElementById("btnRegister").addEventListener("click", () => { window.appState.authMode = "register"; });
 
     document.getElementById("searchInput").addEventListener("input", () => {
+      window.syncFilterUI();
       if (window.renderMarkers) window.renderMarkers();
     });
   </script>
@@ -1711,14 +1747,15 @@
       authorBtn.innerHTML = `<i class="fa-solid fa-user-circle"></i> ${tree.userName} (Profilini Gör)`;
       authorBtn.onclick = () => window.openPublicUserProfile(tree.userId);
 
+      // Beğen Butonu (2 Satırlı Geniş Düzen)
       const likeBtn = document.getElementById("likeTreeBtn");
       const heartIcon = document.getElementById("likeHeartIcon");
       document.getElementById("likeCountText").textContent = `Beğen (${likes.length})`;
       if (isLikedByMe) {
-        likeBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border border-rose-300 bg-rose-50 text-rose-600 cursor-pointer";
+        likeBtn.className = "w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border border-rose-300 bg-rose-50 text-rose-600 cursor-pointer";
         heartIcon.className = "fa-solid fa-heart text-sm text-rose-600";
       } else {
-        likeBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border border-stone-200 bg-white text-stone-700 cursor-pointer";
+        likeBtn.className = "w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border border-stone-200 bg-white text-stone-700 cursor-pointer";
         heartIcon.className = "fa-regular fa-heart text-sm";
       }
       likeBtn.onclick = async () => {
@@ -1733,14 +1770,15 @@
         }
       };
 
+      // Kaydet Butonu (Altın Sarısı & Tam Genişlik)
       const favBtn = document.getElementById("favTreeBtn");
       const favIcon = document.getElementById("favBookmarkIcon");
       document.getElementById("favBtnText").textContent = isSavedByMe ? "Kaydedildi" : "Kaydet";
       if (isSavedByMe) {
-        favBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border border-amber-500 bg-amber-400 text-amber-950 shadow-sm cursor-pointer";
+        favBtn.className = "w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border border-amber-500 bg-amber-400 text-amber-950 shadow-sm cursor-pointer";
         favIcon.className = "fa-solid fa-bookmark text-sm text-amber-950";
       } else {
-        favBtn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border border-stone-200 bg-white text-stone-700 cursor-pointer";
+        favBtn.className = "w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border border-stone-200 bg-white text-stone-700 cursor-pointer";
         favIcon.className = "fa-regular fa-bookmark text-sm text-stone-600";
       }
       favBtn.onclick = async () => {
@@ -1797,11 +1835,11 @@
             return `
               <div class="${isHighlighted ? 'bg-amber-100 border-2 border-amber-500' : 'bg-stone-50'} p-2.5 rounded-xl text-xs space-y-1.5">
                 <div class="flex justify-between items-start gap-2">
-                  <div>
+                  <div class="min-w-0 break-words">
                     <button type="button" onclick="window.openPublicUserProfile('${c.userId}')" class="font-extrabold text-green-800 underline cursor-pointer">${c.user}:</button>
                     <span class="text-stone-800"> ${c.text}</span>
                   </div>
-                  <button type="button" onclick="window.reportComment(${idx})" title="Yorumu Şikayet Et" class="text-stone-400 hover:text-red-600 text-[11px] cursor-pointer">🚩</button>
+                  <button type="button" onclick="window.reportComment(${idx})" title="Yorumu Şikayet Et" class="text-stone-400 hover:text-red-600 text-[11px] cursor-pointer shrink-0">🚩</button>
                 </div>
                 ${window.isAdmin() ? `
                   <div class="flex items-center justify-between bg-red-50 px-2 py-1 rounded-lg border border-red-200 text-[10px]">
