@@ -54,31 +54,25 @@
 </head>
 <body class="bg-stone-200 select-none">
 
-  <!-- Ferah ve Kompakt Üst Menü -->
+  <!-- Çakışmasız, Ferah Üst Menü -->
   <div class="fixed top-0 left-0 right-0 z-[1000] p-3 pointer-events-none">
-    <div class="flex items-center justify-between gap-1.5 pointer-events-auto max-w-xl mx-auto w-full">
-      <!-- Sol Grup: Büyüteç Arama + Olgunlar Filtresi -->
-      <div class="flex items-center gap-1.5 min-w-0 flex-1">
+    <div class="flex items-center justify-between gap-2 pointer-events-auto max-w-xl mx-auto w-full">
+      <!-- Sol: Büyüteç Butonu & Açılır Arama Çubuğu -->
+      <div id="searchWrapper" class="flex items-center gap-2">
         <button type="button" id="toggleSearchBtn" title="Ağaç veya Meyve Ara" class="bg-white shadow-lg rounded-2xl w-11 h-11 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer shrink-0">
           <i id="searchToggleIcon" class="fa-solid fa-magnifying-glass text-base"></i>
         </button>
 
-        <!-- Açılır Arama Kutusu -->
-        <div id="searchBarBox" class="hidden flex-1 bg-white shadow-lg rounded-2xl px-3 h-11 flex items-center gap-2 border border-green-400 min-w-0">
-          <input id="searchInput" type="text" placeholder="Tür veya konum ara..." class="w-full bg-transparent text-xs sm:text-sm outline-none text-stone-800" />
-          <button type="button" id="clearSearchBtn" class="text-stone-400 hover:text-stone-700 text-xs cursor-pointer shrink-0">
+        <div id="searchBarBox" class="hidden flex-1 bg-white shadow-lg rounded-2xl px-3.5 h-11 flex items-center gap-2 border border-green-500 min-w-0">
+          <input id="searchInput" type="text" placeholder="Tür veya konum ara..." class="w-full bg-transparent text-sm outline-none text-stone-800" />
+          <button type="button" id="clearSearchBtn" class="text-stone-400 hover:text-stone-700 text-sm cursor-pointer shrink-0">
             <i class="fa-solid fa-circle-xmark"></i>
           </button>
         </div>
-
-        <!-- Tek Dokunuşluk Olgunlar Filtresi -->
-        <button type="button" id="onlyRipeFilterBtn" class="bg-white text-emerald-800 border border-stone-200 shadow-lg px-3 h-11 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0">
-          <span>🟢 Olgunlar</span>
-        </button>
       </div>
 
-      <!-- Sağ Grup: Kupa, Favoriler, Bildirim, Profil -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <!-- Sağ: Kupa, Favoriler, Bildirim, Profil -->
+      <div id="topRightActions" class="flex items-center gap-1.5 shrink-0">
         <button type="button" id="leaderboardBtn" title="Liderlik Tablosu" class="bg-white shadow-lg rounded-2xl w-10 h-11 border border-stone-200 flex items-center justify-center text-amber-500 active:scale-95 cursor-pointer shrink-0">
           <i class="fa-solid fa-trophy text-sm"></i>
         </button>
@@ -106,12 +100,17 @@
   <!-- Harita -->
   <div id="map"></div>
 
-  <!-- Konum Butonu -->
-  <button type="button" id="locateBtn" class="fixed bottom-24 right-4 z-[1000] bg-white shadow-xl w-12 h-12 rounded-full flex items-center justify-center text-green-700 border border-stone-200 active:scale-90 cursor-pointer">
+  <!-- Sol Alt: Sadece Olgunlar Filtresi -->
+  <button type="button" id="onlyRipeFilterBtn" class="fixed bottom-24 left-4 z-[1000] bg-white text-emerald-800 border border-stone-200 shadow-xl h-11 px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95">
+    <span>🟢 Olgunlar</span>
+  </button>
+
+  <!-- Sağ Alt: Konum Butonu -->
+  <button type="button" id="locateBtn" class="fixed bottom-24 right-4 z-[1000] bg-white shadow-xl w-11 h-11 rounded-full flex items-center justify-center text-green-700 border border-stone-200 active:scale-90 cursor-pointer">
     <i class="fa-solid fa-location-crosshairs text-lg"></i>
   </button>
 
-  <!-- Ağaç Ekle Butonu -->
+  <!-- Alt Orta: Ağaç Ekle Butonu -->
   <div class="fixed bottom-5 left-0 right-0 z-[1000] px-4 flex justify-center pointer-events-none">
     <button type="button" id="openAddModalBtn" class="pointer-events-auto bg-green-700 hover:bg-green-800 text-white font-bold py-3.5 px-6 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm active:scale-95 cursor-pointer">
       <i class="fa-solid fa-camera text-base"></i>
@@ -503,27 +502,21 @@
 
   <script>
     // BURAYA KENDİ YÖNETİCİ E-POSTA ADRESİNİ YAZ:
-    window.ADMIN_EMAIL = "BURAYA_KENDI_EPOSTANI_YAZ@gmail.com";
+    window.ADMIN_EMAIL = "hsynckm@gmail.com";
 
     // Doğal Meyve & Ağaç Renk Paleti (Sınırsız tür desteği + otomatik renk eşleştirme)
     window.KNOWN_FRUIT_COLORS = {
-      // Sarı Tonları
       "limon": "#eab308", "ayva": "#eab308", "muz": "#eab308", "altıntop": "#eab308", "kavun": "#facc15", "sarı erik": "#eab308",
-      // Turuncu Tonları
       "mandalina": "#f97316", "portakal": "#ea580c", "kayısı": "#fb923c", "şeftali": "#f97316", "nektarin": "#ea580c",
       "hurma": "#ea580c", "trabzon hurması": "#ea580c", "kumkuat": "#f97316", "turunç": "#ea580c", "iğde": "#d97706", "muşmula": "#b45309",
-      // Kırmızı & Bordo Tonları
       "kiraz": "#dc2626", "vişne": "#991b1b", "nar": "#be123c", "elma": "#e11d48", "çilek": "#ef4444", "ahududu": "#e11d48",
       "kızılcık": "#b91c1c", "kuşburnu": "#dc2626", "karpuz": "#dc2626", "greyfurt": "#f43f5e", "hünnap": "#9f1239",
-      // Mor & Lacivert Tonları
       "incir": "#6b21a8", "dut": "#581c87", "karadut": "#3b0764", "böğürtlen": "#3b0764", "üzüm": "#7e22ce",
       "yaban mersini": "#4338ca", "aronya": "#312e81", "mürdüm eriği": "#581c87", "patlıcan": "#4c1d95",
-      // Açık & Koyu Yeşil Tonları
       "erik": "#65a30d", "can erik": "#65a30d", "armut": "#84cc16", "zeytin": "#3f6212", "kivi": "#65a30d",
       "avokado": "#4d7c0f", "fıstık": "#65a30d", "antep fıstığı": "#65a30d", "ıhlamur": "#84cc16", "defne": "#15803d",
       "çam": "#14532d", "çınar": "#166534", "kavak": "#4d7c0f", "meşe": "#365314", "söğüt": "#059669",
       "akasya": "#0d9488", "gürgen": "#115e59", "selvi": "#14532d", "sedir": "#166534", "ardıç": "#15803d",
-      // Kahverengi Tonları (Kabuklu Yemişler)
       "ceviz": "#78350f", "kestane": "#9a3412", "badem": "#a16207", "fındık": "#854d0e", "keçiboynuzu": "#713f12", "palamut": "#78350f"
     };
 
@@ -536,25 +529,17 @@
       "Söğüt", "Akasya", "Gürgen", "Selvi", "Sedir", "Ardıç"
     ];
 
-    // Akıllı Görünüm Üretici: Doğal Renk + 4 Harf Kuralı
     window.getTreePinAppearance = function(rawType) {
       const clean = (rawType || "Ağaç").trim();
       const formattedName = clean.charAt(0).toLocaleUpperCase("tr-TR") + clean.slice(1);
       const lower = formattedName.toLocaleLowerCase("tr-TR");
-
-      // 4 harfe kadar tam isim, 4 harften uzunsa ilk 4 harf + nokta
       const label = formattedName.length <= 4 ? formattedName : formattedName.slice(0, 4) + ".";
 
-      // 1. Tam eşleşme kontrolü
       let color = window.KNOWN_FRUIT_COLORS[lower];
-
-      // 2. Kısmi kelime eşleşmesi (örn: "Beyaz Dut" -> "dut", "Sarı Erik" -> "erik")
       if (!color) {
         const matchedKey = Object.keys(window.KNOWN_FRUIT_COLORS).find(k => lower.includes(k));
         if (matchedKey) color = window.KNOWN_FRUIT_COLORS[matchedKey];
       }
-
-      // 3. Tamamen yeni/bilinmeyen türler için isme özel sabit doğal botanik renk
       if (!color) {
         const fallbackPalette = ["#15803d", "#0d9488", "#65a30d", "#b45309", "#be123c", "#7e22ce", "#0369a1", "#ca8a04"];
         let hash = 0;
@@ -565,7 +550,6 @@
       return { fullName: formattedName, label, color };
     };
 
-    // Öneri listesini doldur ve canlı pin önizlemesini bağla
     document.getElementById("treeSuggestions").innerHTML = window.SUGGESTED_TREES.map(t => `<option value="${t}">`).join("");
     document.getElementById("treeTypeInput").addEventListener("input", (e) => {
       const app = window.getTreePinAppearance(e.target.value);
@@ -673,27 +657,34 @@
       cocoModel: null
     };
 
-    // Açılır-Kapanır Büyüteç Arama Kontrolü
-    document.getElementById("toggleSearchBtn").addEventListener("click", () => {
-      window.appState.searchOpen = !window.appState.searchOpen;
+    // Açılır-Kapanır Büyüteç Arama Kontrolü (Sağdaki ikonlarla asla çakışmaz)
+    window.setSearchBarOpen = function(isOpen) {
+      window.appState.searchOpen = isOpen;
+      const wrapper = document.getElementById("searchWrapper");
       const box = document.getElementById("searchBarBox");
+      const rightActions = document.getElementById("topRightActions");
       const input = document.getElementById("searchInput");
-      if (window.appState.searchOpen) {
+
+      if (isOpen) {
+        wrapper.classList.add("flex-1");
         box.classList.remove("hidden");
+        rightActions.classList.add("hidden");
         input.focus();
       } else {
+        wrapper.classList.remove("flex-1");
         box.classList.add("hidden");
+        rightActions.classList.remove("hidden");
         input.value = "";
         if (window.renderMarkers) window.renderMarkers();
       }
+    };
+
+    document.getElementById("toggleSearchBtn").addEventListener("click", () => {
+      window.setSearchBarOpen(!window.appState.searchOpen);
     });
 
     document.getElementById("clearSearchBtn").addEventListener("click", () => {
-      const input = document.getElementById("searchInput");
-      input.value = "";
-      window.appState.searchOpen = false;
-      document.getElementById("searchBarBox").classList.add("hidden");
-      if (window.renderMarkers) window.renderMarkers();
+      window.setSearchBarOpen(false);
     });
 
     window.getRipenessStatus = function(tree) {
@@ -983,9 +974,9 @@
       window.appState.onlyFreshRipe = !window.appState.onlyFreshRipe;
       const btn = document.getElementById("onlyRipeFilterBtn");
       if (window.appState.onlyFreshRipe) {
-        btn.className = "bg-emerald-600 text-white border border-emerald-700 shadow-lg px-3 h-11 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0";
+        btn.className = "fixed bottom-24 left-4 z-[1000] bg-emerald-600 text-white border border-emerald-700 shadow-xl h-11 px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95";
       } else {
-        btn.className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3 h-11 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0";
+        btn.className = "fixed bottom-24 left-4 z-[1000] bg-white text-emerald-800 border border-stone-200 shadow-xl h-11 px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95";
       }
       if (window.renderMarkers) window.renderMarkers();
     });
@@ -1720,7 +1711,6 @@
       authorBtn.innerHTML = `<i class="fa-solid fa-user-circle"></i> ${tree.userName} (Profilini Gör)`;
       authorBtn.onclick = () => window.openPublicUserProfile(tree.userId);
 
-      // Beğen Butonu
       const likeBtn = document.getElementById("likeTreeBtn");
       const heartIcon = document.getElementById("likeHeartIcon");
       document.getElementById("likeCountText").textContent = `Beğen (${likes.length})`;
@@ -1743,7 +1733,6 @@
         }
       };
 
-      // Kaydet Butonu (Altın Sarısı)
       const favBtn = document.getElementById("favTreeBtn");
       const favIcon = document.getElementById("favBookmarkIcon");
       document.getElementById("favBtnText").textContent = isSavedByMe ? "Kaydedildi" : "Kaydet";
