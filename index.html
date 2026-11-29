@@ -50,9 +50,34 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Yeni Yıl Konsepti Kar & Süsleme Stilleri */
+    @keyframes snowFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0.85; }
+      50% { transform: translateY(45vh) translateX(14px) rotate(180deg); opacity: 0.9; }
+      100% { transform: translateY(105vh) translateX(-10px) rotate(360deg); opacity: 0.2; }
+    }
+    .snowflake-item {
+      position: fixed;
+      top: -24px;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(15, 23, 42, 0.45);
+      pointer-events: none;
+      user-select: none;
+      animation-name: snowFall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    .ny-garland-bar {
+      background: linear-gradient(90deg, #14532d 0%, #991b1b 50%, #14532d 100%);
+      border-bottom: 2px dashed #fde047;
+    }
   </style>
 </head>
 <body class="bg-stone-200 select-none overflow-hidden">
+
+  <!-- Yeni Yıl Kar Efekti Katmanı (Haritaya dokunmayı engellemez) -->
+  <div id="newYearSnowLayer" class="fixed inset-0 z-[950] pointer-events-none overflow-hidden"></div>
 
   <!-- 2 Satırlı Çakışmasız Üst Menü -->
   <div class="fixed top-0 left-0 right-0 z-[1000] p-3 pointer-events-none flex flex-col gap-2">
@@ -128,35 +153,47 @@
 
   <!-- Favorilerim Modalı -->
   <div id="favoritesModal" class="hidden fixed inset-0 z-[2600] bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="flex justify-between items-center mb-3">
-        <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-2">
-          <i class="fa-solid fa-bookmark text-amber-500"></i> Kaydettiğim Ağaçlar
-        </h2>
-        <button type="button" id="closeFavModalBtn" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="ny-decor ny-garland-bar text-white text-[11px] font-extrabold px-4 py-1.5 flex items-center justify-between">
+        <span>🎄 Kış & Yeni Yıl Hasat Rotan</span>
+        <span>❄️ ✨ 🎁</span>
       </div>
-      <div id="favListContainer" class="space-y-2.5 overflow-y-auto flex-1 pr-1 mb-3"></div>
-      <a id="multiRouteBtn" href="#" target="_blank" class="hidden w-full bg-green-700 hover:bg-green-800 text-white text-xs font-extrabold py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
-        <i class="fa-solid fa-route text-sm"></i>
-        <span>Tüm Favorileri Tek Rotada Aç (Google Maps)</span>
-      </a>
+      <div class="p-5 flex-1 flex flex-col overflow-hidden">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-2">
+            <i class="fa-solid fa-bookmark text-amber-500"></i> Kaydettiğim Ağaçlar
+          </h2>
+          <button type="button" id="closeFavModalBtn" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="favListContainer" class="space-y-2.5 overflow-y-auto flex-1 pr-1 mb-3"></div>
+        <a id="multiRouteBtn" href="#" target="_blank" class="hidden w-full bg-green-700 hover:bg-green-800 text-white text-xs font-extrabold py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+          <i class="fa-solid fa-route text-sm"></i>
+          <span>Tüm Favorileri Tek Rotada Aç (Google Maps)</span>
+        </a>
+      </div>
     </div>
   </div>
 
   <!-- Liderlik Tablosu Modalı -->
   <div id="leaderboardModal" class="hidden fixed inset-0 z-[2600] bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="flex justify-between items-center mb-3">
-        <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-2">
-          <i class="fa-solid fa-trophy text-amber-500"></i> Doğa Elçileri (İlk 10)
-        </h2>
-        <button type="button" id="closeLeaderboardBtn" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="ny-decor ny-garland-bar text-white text-[11px] font-extrabold px-4 py-1.5 flex items-center justify-between">
+        <span>🎄 Yeni Yılın Doğa Elçileri</span>
+        <span>❄️ 🏆 ✨</span>
       </div>
-      <div id="leaderboardListContainer" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+      <div class="p-5 flex-1 flex flex-col overflow-hidden">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-500"></i> Doğa Elçileri (İlk 10)
+          </h2>
+          <button type="button" id="closeLeaderboardBtn" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="leaderboardListContainer" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+      </div>
     </div>
   </div>
 
@@ -189,251 +226,284 @@
     </div>
   </div>
 
-  <!-- Ağaç Detay Modalı -->
+  <!-- Ağaç Detay Modalı (Yeni Yıl Süslemeli & Yorum Emoji Çubuklu) -->
   <div id="detailModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end justify-center">
-    <div class="bg-white w-full max-w-xl box-border rounded-t-3xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto overflow-x-hidden shadow-2xl">
-      <div class="flex justify-between items-start gap-2 mb-3">
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap gap-1.5 mb-1">
-            <span id="detailStatusBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
-            <span id="detailRipenessBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
-            <span id="detailDateBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700"></span>
-            <span id="detailDistBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700"></span>
-          </div>
-          <h2 id="detailTitle" class="text-xl font-extrabold text-stone-900 truncate"></h2>
-          <button type="button" id="detailAuthorBtn" class="text-xs text-green-700 font-bold underline mt-0.5 cursor-pointer flex items-center gap-1.5 text-left"></button>
-        </div>
-        <button type="button" id="closeDetailBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer shrink-0">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+    <div class="bg-white w-full max-w-xl box-border rounded-t-3xl overflow-hidden max-h-[90vh] flex flex-col shadow-2xl">
+      <!-- Yeni Yıl Üst Şeridi -->
+      <div class="ny-decor ny-garland-bar text-white text-[11px] font-extrabold px-4 py-1.5 flex items-center justify-between shrink-0">
+        <span>🎄 Yeni Yılınız Kutlu Olsun · Doğayı Koru</span>
+        <span>❄️ ✨ 🎅</span>
       </div>
 
-      <div class="mb-3">
-        <img id="detailImg" src="" alt="Ağaç" class="w-full h-52 object-cover rounded-2xl bg-stone-200 border border-stone-200" />
-        <div id="detailGalleryThumbs" class="flex gap-2 mt-2"></div>
-      </div>
-
-      <p id="detailNote" class="text-sm text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-100 mb-3 break-words"></p>
-
-      <!-- Beğeni, Favoriye Kaydet & Durum Güncelleme (2 Satır) -->
-      <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 mb-3 space-y-2.5">
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="likeTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
-            <i id="likeHeartIcon" class="fa-regular fa-heart text-sm"></i>
-            <span id="likeCountText">Beğen (0)</span>
-          </button>
-          <button type="button" id="favTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
-            <i id="favBookmarkIcon" class="fa-regular fa-bookmark text-sm"></i>
-            <span id="favBtnText">Kaydet</span>
-          </button>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 text-xs">
-          <button type="button" data-ripe="Olgun" class="ripe-update-btn bg-green-600 text-white py-2 rounded-xl font-bold cursor-pointer">🟢 Olgun</button>
-          <button type="button" data-ripe="Ham" class="ripe-update-btn bg-amber-500 text-white py-2 rounded-xl font-bold cursor-pointer">🟡 Ham</button>
-          <button type="button" data-ripe="Geçti" class="ripe-update-btn bg-stone-500 text-white py-2 rounded-xl font-bold cursor-pointer">⚪ Geçti</button>
-        </div>
-        <div id="ripenessTimerHint" class="text-[11px] text-stone-500 font-medium text-center"></div>
-      </div>
-
-      <!-- Konum Doğrulama & Şikayet -->
-      <div class="bg-green-50 border border-green-200 rounded-2xl p-3.5 mb-3">
-        <div class="flex justify-between items-center gap-2 mb-2">
-          <span class="text-xs font-bold text-green-900">Ağacın yanındaysan doğrula:</span>
-          <span id="verifyCounts" class="text-xs font-semibold text-green-700 shrink-0">0 Onay · 0 Şikayet</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="verifyYesBtn" class="bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-check"></i> Evet, Burada (+3 P)
-          </button>
-          <button type="button" id="verifyNoBtn" class="bg-white border border-red-200 text-red-600 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-flag"></i> Uygunsuz / Yok
-          </button>
-        </div>
-      </div>
-
-      <!-- Admin Denetim Kutusu -->
-      <div id="adminTreeActionBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 mb-3 space-y-2">
-        <div class="text-xs font-extrabold text-red-800 flex items-center justify-between">
-          <span>🛡️ YÖNETİCİ DENETİM KARARI</span>
-          <span id="adminTreeReportCount" class="bg-red-600 text-white px-2 py-0.5 rounded-full text-[10px]"></span>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" id="adminClearReportBtn" class="bg-emerald-600 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">✅ Şikayet Fake</button>
-          <button type="button" id="adminDeleteTreeBtn" class="bg-red-600 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">🗑️ Kaydı Sil</button>
-          <button type="button" id="adminBanAuthorBtn" class="bg-stone-900 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">🚫 Kişiyi Banla</button>
-        </div>
-      </div>
-
-      <a id="directionsLink" href="#" target="_blank" class="w-full bg-stone-900 text-white text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 mb-5">
-        <i class="fa-solid fa-diamond-turn-right"></i> Google Maps ile Yol Tarifi Al
-      </a>
-
-      <!-- Yorumlar -->
-      <div>
-        <h3 class="text-sm font-bold text-stone-800 mb-2">Yorumlar (+1 Puan)</h3>
-        <div id="commentsList" class="space-y-2 mb-3 max-h-48 overflow-y-auto"></div>
-        <form id="commentForm" class="flex gap-2">
-          <input id="commentInput" type="text" maxlength="180" placeholder="Yorum yaz..." class="flex-1 bg-stone-100 rounded-xl px-3.5 py-2.5 text-xs outline-none" required />
-          <button type="submit" class="bg-green-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Gönder</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Ağaç Ekleme Modalı (Akıllı Otomatik Tamamlama + Hatalı Yazım Kilidi) -->
-  <div id="addModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-lg font-extrabold text-stone-900">Canlı Ağaç Kaydı (+5 Puan)</h2>
-        <button type="button" id="closeAddModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <form id="addTreeForm" class="space-y-3.5">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="relative">
-            <label class="block text-xs font-bold text-stone-700 mb-1">Ağaç / Meyve Adı</label>
-            <div class="flex items-center gap-2">
-              <input id="treeTypeInput" type="text" autocomplete="off" maxlength="25" placeholder="Harf yaz: Erik, Man..." class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-semibold text-stone-900 border-2 border-transparent focus:border-green-500" required />
-              <div id="livePinPreview" class="custom-pin shrink-0" style="background:#15803d; width:40px; height:40px; font-size:11px;">?</div>
+      <div class="p-4 sm:p-5 overflow-y-auto overflow-x-hidden flex-1">
+        <div class="flex justify-between items-start gap-2 mb-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap gap-1.5 mb-1">
+              <span id="detailStatusBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+              <span id="detailRipenessBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+              <span id="detailDateBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700"></span>
+              <span id="detailDistBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700"></span>
             </div>
-            <!-- Canlı Açılır Otomatik Tamamlama Kutusu -->
-            <div id="typeAutocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-stone-200 rounded-2xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-stone-100"></div>
+            <h2 id="detailTitle" class="text-xl font-extrabold text-stone-900 truncate"></h2>
+            <button type="button" id="detailAuthorBtn" class="text-xs text-green-700 font-bold underline mt-0.5 cursor-pointer flex items-center gap-1.5 text-left"></button>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-stone-700 mb-1">Durumu</label>
-            <select id="treeRipeness" class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-medium" required>
-              <option value="Olgun">🟢 Meyvesi Olgun / Sağlıklı</option>
-              <option value="Ham">🟡 Henüz Ham</option>
-              <option value="Geçti">⚪ Mevsimi Geçti</option>
-            </select>
-          </div>
-        </div>
-        <p id="typeValidationHint" class="text-[11px] font-semibold text-stone-500 -mt-2">Harf yazdıkça alttan çıkan doğru meyve/ağaç adına dokunun.</p>
-
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="text-xs font-bold text-stone-700">Canlı Kamera Çekimi (En Fazla 3 Kare)</label>
-            <span id="photoCountBadge" class="text-[11px] font-bold text-green-700">0 / 3</span>
-          </div>
-          <div id="addedPhotosGrid" class="grid grid-cols-3 gap-2 mb-2"></div>
-          <label id="addPhotoBoxLabel" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-green-400 rounded-2xl bg-green-50 cursor-pointer text-center px-4 active:scale-98">
-            <i class="fa-solid fa-camera text-2xl text-green-700 mb-1"></i>
-            <span class="text-xs font-extrabold text-green-900">Kamerayı Aç ve Ağacı Çek</span>
-            <span class="text-[10px] text-green-700 mt-0.5">Galeri yüklemesi kapalıdır · Sadece o an çekilen doğa fotoğrafları kabul edilir</span>
-            <input id="treePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          </label>
-          <p id="aiCheckStatus" class="hidden text-[11px] font-bold mt-1.5 text-center"></p>
+          <button type="button" id="closeDetailBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer shrink-0">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-stone-700 mb-1">Konum Tarifi / Not</label>
-          <input id="treeNote" type="text" maxlength="150" placeholder="Örn: Parkın güney girişinde" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        <div class="mb-3">
+          <img id="detailImg" src="" alt="Ağaç" class="w-full h-52 object-cover rounded-2xl bg-stone-200 border border-stone-200" />
+          <div id="detailGalleryThumbs" class="flex gap-2 mt-2"></div>
         </div>
 
-        <div class="bg-stone-100 p-3 rounded-xl flex items-center justify-between text-xs">
-          <span class="text-stone-600"><i class="fa-solid fa-location-dot text-green-700 mr-1"></i> <b id="selectedCoordsText">Mevcut Konum</b></span>
-          <button type="button" id="pickMapCenterBtn" class="text-green-700 font-bold underline cursor-pointer">İnce Ayar (Maks. 150m)</button>
-        </div>
+        <p id="detailNote" class="text-sm text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-100 mb-3 break-words"></p>
 
-        <button type="submit" id="submitTreeBtn" class="w-full bg-green-700 text-white font-bold py-3.5 rounded-2xl shadow-lg text-sm cursor-pointer disabled:opacity-50" disabled>
-          Haritaya Kaydet
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Hesabım & Sade Profil Ekranı -->
-  <div id="authModal" class="hidden fixed inset-0 z-[2500] bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-center mb-3">
-        <h2 class="text-lg font-extrabold text-stone-900">Hesabım</h2>
-        <button type="button" id="closeAuthModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div id="authForms">
-        <p class="text-xs text-stone-500 mb-3">Gmail, Hotmail, Outlook veya iCloud e-posta adresinle giriş yap veya kayıt ol.</p>
-        <form id="loginForm" class="space-y-3">
-          <input id="authName" type="text" placeholder="Adın veya Rumuzun (Kayıt için)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-          <input id="authEmail" type="email" placeholder="E-posta (Gmail, Hotmail, iCloud...)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
-          <input id="authPassword" type="password" placeholder="Şifren (en az 6 karakter)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="submit" id="btnLogin" class="bg-stone-900 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Giriş Yap</button>
-            <button type="submit" id="btnRegister" class="bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Kayıt Ol</button>
-          </div>
-          <div class="text-center pt-1">
-            <button type="button" id="forgotPassBtn" class="text-[11px] font-bold text-stone-500 underline cursor-pointer">Şifremi Unuttum (E-posta ile Sıfırla)</button>
-          </div>
-        </form>
-      </div>
-
-      <div id="profileView" class="hidden space-y-4">
-        <div id="bannedWarningBanner" class="hidden bg-red-700 text-white text-xs font-extrabold p-3 rounded-xl text-center">
-          🚫 Hesabınız topluluk kuralları ihlali nedeniyle kısıtlanmıştır.
-        </div>
-
-        <div id="adminBanner" class="hidden bg-red-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl text-center">
-          🛡️ YÖNETİCİ HESABI AKTİF
-        </div>
-
-        <div class="bg-gradient-to-br from-green-50 to-emerald-100 border border-green-200 rounded-2xl p-4 text-center">
-          <img id="profileAvatarImg" class="hidden w-20 h-20 rounded-full object-cover border-2 border-green-700 mx-auto shadow bg-white" />
-          <div id="profileRankEmoji" class="w-20 h-20 bg-white border-2 border-green-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-sm">🌱</div>
-
-          <div class="mt-2">
-            <span id="profileRankBadge" class="inline-block bg-green-700 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full mb-1">Tohum</span>
-            <h3 id="profileDisplayName" class="font-extrabold text-stone-900 text-base">Kullanıcı</h3>
-            <p id="profileSubInfo" class="text-[11px] text-stone-600 font-medium"></p>
-          </div>
-
-          <div class="mt-3">
-            <button type="button" id="openEditProfileBtn" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-xs font-bold px-4 py-2 rounded-xl shadow-sm cursor-pointer">
-              <i class="fa-solid fa-pen text-green-700"></i>
-              <span>Profili Düzenle</span>
+        <!-- Beğeni, Favoriye Kaydet & Durum Güncelleme -->
+        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 mb-3 space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="likeTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
+              <i id="likeHeartIcon" class="fa-regular fa-heart text-sm"></i>
+              <span id="likeCountText">Beğen (0)</span>
+            </button>
+            <button type="button" id="favTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
+              <i id="favBookmarkIcon" class="fa-regular fa-bookmark text-sm"></i>
+              <span id="favBtnText">Kaydet</span>
             </button>
           </div>
+          <div class="grid grid-cols-3 gap-1.5 text-xs">
+            <button type="button" data-ripe="Olgun" class="ripe-update-btn bg-green-600 text-white py-2 rounded-xl font-bold cursor-pointer">🟢 Olgun</button>
+            <button type="button" data-ripe="Ham" class="ripe-update-btn bg-amber-500 text-white py-2 rounded-xl font-bold cursor-pointer">🟡 Ham</button>
+            <button type="button" data-ripe="Geçti" class="ripe-update-btn bg-stone-500 text-white py-2 rounded-xl font-bold cursor-pointer">⚪ Geçti</button>
+          </div>
+          <div id="ripenessTimerHint" class="text-[11px] text-stone-500 font-medium text-center"></div>
+        </div>
 
-          <div class="bg-white/80 rounded-xl p-2.5 text-left mt-3">
-            <div class="flex justify-between text-[11px] font-bold text-stone-700 mb-1">
-              <span id="profilePointsText">0 Puan</span>
-              <span id="nextRankText" class="text-green-700">Sonraki: Fidan (50 P)</span>
+        <!-- Konum Doğrulama & Şikayet -->
+        <div class="bg-green-50 border border-green-200 rounded-2xl p-3.5 mb-3">
+          <div class="flex justify-between items-center gap-2 mb-2">
+            <span class="text-xs font-bold text-green-900">Ağacın yanındaysan doğrula:</span>
+            <span id="verifyCounts" class="text-xs font-semibold text-green-700 shrink-0">0 Onay · 0 Şikayet</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="verifyYesBtn" class="bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-check"></i> Evet, Burada (+3 P)
+            </button>
+            <button type="button" id="verifyNoBtn" class="bg-white border border-red-200 text-red-600 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-flag"></i> Uygunsuz / Yok
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin Denetim Kutusu -->
+        <div id="adminTreeActionBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 mb-3 space-y-2">
+          <div class="text-xs font-extrabold text-red-800 flex items-center justify-between">
+            <span>🛡️ YÖNETİCİ DENETİM KARARI</span>
+            <span id="adminTreeReportCount" class="bg-red-600 text-white px-2 py-0.5 rounded-full text-[10px]"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="adminClearReportBtn" class="bg-emerald-600 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">✅ Şikayet Fake</button>
+            <button type="button" id="adminDeleteTreeBtn" class="bg-red-600 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">🗑️ Kaydı Sil</button>
+            <button type="button" id="adminBanAuthorBtn" class="bg-stone-900 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">🚫 Kişiyi Banla</button>
+          </div>
+        </div>
+
+        <a id="directionsLink" href="#" target="_blank" class="w-full bg-stone-900 text-white text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 mb-5">
+          <i class="fa-solid fa-diamond-turn-right"></i> Google Maps ile Yol Tarifi Al
+        </a>
+
+        <!-- Yorumlar + Yeni Yıl Hızlı Emoji Şeridi -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-stone-800">Yorumlar (+1 Puan)</h3>
+            <div class="ny-decor flex items-center gap-1">
+              <button type="button" onclick="window.appendCommentEmoji('🎄')" class="bg-red-50 border border-red-200 rounded-lg px-2 py-0.5 text-xs cursor-pointer">🎄</button>
+              <button type="button" onclick="window.appendCommentEmoji('❄️')" class="bg-sky-50 border border-sky-200 rounded-lg px-2 py-0.5 text-xs cursor-pointer">❄️</button>
+              <button type="button" onclick="window.appendCommentEmoji('🍊')" class="bg-orange-50 border border-orange-200 rounded-lg px-2 py-0.5 text-xs cursor-pointer">🍊</button>
+              <button type="button" onclick="window.appendCommentEmoji('🌰')" class="bg-amber-50 border border-amber-200 rounded-lg px-2 py-0.5 text-xs cursor-pointer">🌰</button>
             </div>
-            <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden">
-              <div id="rankProgressBar" class="bg-green-600 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div id="commentsList" class="space-y-2 mb-3 max-h-48 overflow-y-auto"></div>
+          <form id="commentForm" class="flex gap-2">
+            <input id="commentInput" type="text" maxlength="180" placeholder="Yeni yıl doğa notunu yaz..." class="flex-1 bg-stone-100 rounded-xl px-3.5 py-2.5 text-xs outline-none" required />
+            <button type="submit" class="bg-green-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Gönder</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ağaç Ekleme Modalı -->
+  <div id="addModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] flex flex-col shadow-2xl">
+      <div class="ny-decor ny-garland-bar text-white text-[11px] font-extrabold px-4 py-1.5 flex items-center justify-between shrink-0">
+        <span>🎄 Kış & Yeni Yıl Keşfi</span>
+        <span>❄️ 📸 ✨</span>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-extrabold text-stone-900">Canlı Ağaç Kaydı (+5 Puan)</h2>
+          <button type="button" id="closeAddModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form id="addTreeForm" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="relative">
+              <label class="block text-xs font-bold text-stone-700 mb-1">Ağaç / Meyve Adı</label>
+              <div class="flex items-center gap-2">
+                <input id="treeTypeInput" type="text" autocomplete="off" maxlength="25" placeholder="Harf yaz: Erik, Man..." class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-semibold text-stone-900 border-2 border-transparent focus:border-green-500" required />
+                <div id="livePinPreview" class="custom-pin shrink-0" style="background:#15803d; width:40px; height:40px; font-size:11px;">?</div>
+              </div>
+              <div id="typeAutocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-stone-200 rounded-2xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-stone-100"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-stone-700 mb-1">Durumu</label>
+              <select id="treeRipeness" class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-medium" required>
+                <option value="Olgun">🟢 Meyvesi Olgun / Sağlıklı</option>
+                <option value="Ham">🟡 Henüz Ham</option>
+                <option value="Geçti">⚪ Mevsimi Geçti</option>
+              </select>
             </div>
           </div>
+          <p id="typeValidationHint" class="text-[11px] font-semibold text-stone-500 -mt-2">Harf yazdıkça alttan çıkan doğru meyve/ağaç adına dokunun.</p>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-stone-700">Canlı Kamera Çekimi (En Fazla 3 Kare)</label>
+              <span id="photoCountBadge" class="text-[11px] font-bold text-green-700">0 / 3</span>
+            </div>
+            <div id="addedPhotosGrid" class="grid grid-cols-3 gap-2 mb-2"></div>
+            <label id="addPhotoBoxLabel" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-green-400 rounded-2xl bg-green-50 cursor-pointer text-center px-4 active:scale-98">
+              <i class="fa-solid fa-camera text-2xl text-green-700 mb-1"></i>
+              <span class="text-xs font-extrabold text-green-900">Kamerayı Aç ve Ağacı Çek</span>
+              <span class="text-[10px] text-green-700 mt-0.5">Ağacın tamamını gövdesiyle veya yakından meyvesini çekebilirsin</span>
+              <input id="treePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <p id="aiCheckStatus" class="hidden text-[11px] font-bold mt-1.5 text-center"></p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Konum Tarifi / Not</label>
+            <input id="treeNote" type="text" maxlength="150" placeholder="Örn: Parkın güney girişinde" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+          </div>
+
+          <div class="bg-stone-100 p-3 rounded-xl flex items-center justify-between text-xs">
+            <span class="text-stone-600"><i class="fa-solid fa-location-dot text-green-700 mr-1"></i> <b id="selectedCoordsText">Mevcut Konum</b></span>
+            <button type="button" id="pickMapCenterBtn" class="text-green-700 font-bold underline cursor-pointer">İnce Ayar (Maks. 150m)</button>
+          </div>
+
+          <button type="submit" id="submitTreeBtn" class="w-full bg-green-700 text-white font-bold py-3.5 rounded-2xl shadow-lg text-sm cursor-pointer disabled:opacity-50" disabled>
+            Haritaya Kaydet
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hesabım & Profil Ekranı -->
+  <div id="authModal" class="hidden fixed inset-0 z-[2500] bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="ny-decor ny-garland-bar text-white text-[11px] font-extrabold px-4 py-1.5 flex items-center justify-between shrink-0">
+        <span>🎄 Mutlu Yıllar Doğa Sever!</span>
+        <span>❄️ 🌱 ✨</span>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-lg font-extrabold text-stone-900">Hesabım</h2>
+          <button type="button" id="closeAuthModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
 
-        <div id="adminPanelBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 space-y-3">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-extrabold text-red-900">🚨 Şikayet & Denetim Merkezi</span>
-            <span id="totalReportsBadge" class="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
-          </div>
-          <div id="adminReportsContainer" class="space-y-2 max-h-60 overflow-y-auto"></div>
-          <div class="border-t border-red-200 pt-2">
-            <div class="text-[11px] font-bold text-red-800 mb-1">🚫 Engellenen Hesaplar</div>
-            <div id="bannedUsersList" class="space-y-1 text-[11px]"></div>
-          </div>
+        <div id="authForms">
+          <p class="text-xs text-stone-500 mb-3">Gmail, Hotmail, Outlook veya iCloud e-posta adresinle giriş yap veya kayıt ol.</p>
+          <form id="loginForm" class="space-y-3">
+            <input id="authName" type="text" placeholder="Adın veya Rumuzun (Kayıt için)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+            <input id="authEmail" type="email" placeholder="E-posta (Gmail, Hotmail, iCloud...)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
+            <input id="authPassword" type="password" placeholder="Şifren (en az 6 karakter)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="submit" id="btnLogin" class="bg-stone-900 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Giriş Yap</button>
+              <button type="submit" id="btnRegister" class="bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Kayıt Ol</button>
+            </div>
+            <div class="text-center pt-1">
+              <button type="button" id="forgotPassBtn" class="text-[11px] font-bold text-stone-500 underline cursor-pointer">Şifremi Unuttum (E-posta ile Sıfırla)</button>
+            </div>
+          </form>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-stone-100 p-2.5 rounded-xl">
-            <div id="statTrees" class="font-extrabold text-green-700 text-base">0</div>
-            <div class="text-[10px] text-stone-500 font-semibold">Paylaşım (+5)</div>
+        <div id="profileView" class="hidden space-y-4">
+          <div id="bannedWarningBanner" class="hidden bg-red-700 text-white text-xs font-extrabold p-3 rounded-xl text-center">
+            🚫 Hesabınız topluluk kuralları ihlali nedeniyle kısıtlanmıştır.
           </div>
-          <div class="bg-stone-100 p-2.5 rounded-xl">
-            <div id="statVerifies" class="font-extrabold text-green-700 text-base">0</div>
-            <div class="text-[10px] text-stone-500 font-semibold">Onay (+3)</div>
-          </div>
-          <div class="bg-stone-100 p-2.5 rounded-xl">
-            <div id="statComments" class="font-extrabold text-green-700 text-base">0</div>
-            <div class="text-[10px] text-stone-500 font-semibold">Yorum (+1)</div>
-          </div>
-        </div>
 
-        <button type="button" id="logoutBtn" class="w-full bg-red-50 text-red-600 font-bold py-2.5 rounded-xl text-xs cursor-pointer">Çıkış Yap</button>
+          <div id="adminBanner" class="hidden bg-red-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl text-center">
+            🛡️ YÖNETİCİ HESABI AKTİF
+          </div>
+
+          <div class="bg-gradient-to-br from-green-50 to-emerald-100 border border-green-200 rounded-2xl p-4 text-center">
+            <img id="profileAvatarImg" class="hidden w-20 h-20 rounded-full object-cover border-2 border-green-700 mx-auto shadow bg-white" />
+            <div id="profileRankEmoji" class="w-20 h-20 bg-white border-2 border-green-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-sm">🌱</div>
+
+            <div class="mt-2">
+              <span id="profileRankBadge" class="inline-block bg-green-700 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full mb-1">Tohum</span>
+              <h3 id="profileDisplayName" class="font-extrabold text-stone-900 text-base">Kullanıcı</h3>
+              <p id="profileSubInfo" class="text-[11px] text-stone-600 font-medium"></p>
+            </div>
+
+            <div class="mt-3">
+              <button type="button" id="openEditProfileBtn" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-xs font-bold px-4 py-2 rounded-xl shadow-sm cursor-pointer">
+                <i class="fa-solid fa-pen text-green-700"></i>
+                <span>Profili Düzenle</span>
+              </button>
+            </div>
+
+            <div class="bg-white/80 rounded-xl p-2.5 text-left mt-3">
+              <div class="flex justify-between text-[11px] font-bold text-stone-700 mb-1">
+                <span id="profilePointsText">0 Puan</span>
+                <span id="nextRankText" class="text-green-700">Sonraki: Fidan (50 P)</span>
+              </div>
+              <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden">
+                <div id="rankProgressBar" class="bg-green-600 h-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Yönetici Denetim & Konsept Kontrol Paneli -->
+          <div id="adminPanelBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 space-y-3">
+            <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-red-200">
+              <span class="text-xs font-extrabold text-stone-900">🎄 Yeni Yıl Konsepti</span>
+              <button type="button" id="toggleNewYearThemeBtn" class="bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl cursor-pointer">AÇIK (Kapat)</button>
+            </div>
+
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-extrabold text-red-900">🚨 Şikayet & Denetim Merkezi</span>
+              <span id="totalReportsBadge" class="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="adminReportsContainer" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <div class="border-t border-red-200 pt-2">
+              <div class="text-[11px] font-bold text-red-800 mb-1">🚫 Engellenen Hesaplar</div>
+              <div id="bannedUsersList" class="space-y-1 text-[11px]"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-stone-100 p-2.5 rounded-xl">
+              <div id="statTrees" class="font-extrabold text-green-700 text-base">0</div>
+              <div class="text-[10px] text-stone-500 font-semibold">Paylaşım (+5)</div>
+            </div>
+            <div class="bg-stone-100 p-2.5 rounded-xl">
+              <div id="statVerifies" class="font-extrabold text-green-700 text-base">0</div>
+              <div class="text-[10px] text-stone-500 font-semibold">Onay (+3)</div>
+            </div>
+            <div class="bg-stone-100 p-2.5 rounded-xl">
+              <div id="statComments" class="font-extrabold text-green-700 text-base">0</div>
+              <div class="text-[10px] text-stone-500 font-semibold">Yorum (+1)</div>
+            </div>
+          </div>
+
+          <button type="button" id="logoutBtn" class="w-full bg-red-50 text-red-600 font-bold py-2.5 rounded-xl text-xs cursor-pointer">Çıkış Yap</button>
+        </div>
       </div>
     </div>
   </div>
@@ -468,7 +538,7 @@
         <div class="grid grid-cols-3 gap-2">
           <input id="profCity" type="text" maxlength="25" placeholder="Şehir" class="bg-white border border-stone-200 rounded-xl px-2.5 py-2 text-xs outline-none" />
           <input id="profAge" type="number" min="10" max="99" placeholder="Yaş" class="bg-white border border-stone-200 rounded-xl px-2.5 py-2 text-xs outline-none" />
-          <select id="profGender" class="bg-white border border-stone-200 rounded-xl px-2 py-2 text-xs outline-none">
+          <select id="profGender" class="bg-white border border-stone-200 rounded-xl px-2.5 py-2 text-xs outline-none">
             <option value="">Cinsiyet</option>
             <option value="Kadın">Kadın</option>
             <option value="Erkek">Erkek</option>
@@ -512,6 +582,59 @@
     // BURAYA KENDİ YÖNETİCİ E-POSTA ADRESİNİ YAZ:
     window.ADMIN_EMAIL = "BURAYA_KENDI_EPOSTANI_YAZ@gmail.com";
 
+    // Yeni Yıl Konsepti Yönetimi (Kar Taneleri + Süslemeler)
+    window.newYearModeEnabled = localStorage.getItem("dalindan_ny_mode") !== "off";
+
+    window.applyNewYearTheme = function() {
+      const snowLayer = document.getElementById("newYearSnowLayer");
+      const toggleBtn = document.getElementById("toggleNewYearThemeBtn");
+      document.querySelectorAll(".ny-decor").forEach(el => {
+        el.classList.toggle("hidden", !window.newYearModeEnabled);
+      });
+
+      if (window.newYearModeEnabled) {
+        if (!snowLayer.innerHTML) {
+          const flakes = ["❄️", "❅", "❆", "✨"];
+          let html = "";
+          for (let i = 0; i < 18; i++) {
+            const left = Math.round(Math.random() * 96);
+            const dur = (7 + Math.random() * 7).toFixed(1);
+            const delay = (Math.random() * 6).toFixed(1);
+            const size = 12 + Math.round(Math.random() * 10);
+            const symbol = flakes[i % flakes.length];
+            html += `<span class="snowflake-item" style="left:${left}%; font-size:${size}px; animation-duration:${dur}s; animation-delay:-${delay}s;">${symbol}</span>`;
+          }
+          snowLayer.innerHTML = html;
+        }
+        snowLayer.classList.remove("hidden");
+        if (toggleBtn) {
+          toggleBtn.textContent = "AÇIK (Kapat)";
+          toggleBtn.className = "bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl cursor-pointer";
+        }
+      } else {
+        snowLayer.classList.add("hidden");
+        if (toggleBtn) {
+          toggleBtn.textContent = "KAPALI (Aç)";
+          toggleBtn.className = "bg-stone-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl cursor-pointer";
+        }
+      }
+    };
+
+    document.getElementById("toggleNewYearThemeBtn").addEventListener("click", () => {
+      window.newYearModeEnabled = !window.newYearModeEnabled;
+      localStorage.setItem("dalindan_ny_mode", window.newYearModeEnabled ? "on" : "off");
+      window.applyNewYearTheme();
+      window.showToast(window.newYearModeEnabled ? "🎄 Yeni Yıl konsepti aktif edildi!" : "Normal görünüme geçildi.");
+    });
+
+    window.appendCommentEmoji = function(emoji) {
+      const input = document.getElementById("commentInput");
+      input.value = (input.value + " " + emoji).trim();
+      input.focus();
+    };
+
+    window.applyNewYearTheme();
+
     // 115+ Doğrulanmış Meyve, Yemiş, Şifalı Bitki ve Orman Ağacı Kataloğu & Doğal Renkleri
     window.VERIFIED_SPECIES_COLORS = {
       "Ahududu": "#e11d48", "Akasya": "#0d9488", "Alıç": "#ea580c", "Altıntop": "#eab308",
@@ -530,7 +653,7 @@
       "Kızılcık": "#b91c1c", "Kiraz": "#dc2626", "Kivi": "#65a30d", "Kocayemiş": "#dc2626",
       "Kumkuat": "#f97316", "Kuşburnu": "#dc2626", "Ladin": "#14532d", "Lavanta": "#7e22ce",
       "Limon": "#eab308", "Mandalina": "#f97316", "Mango": "#f59e0b", "Meşe": "#365314",
-      "Mimozа": "#eab308", "Muz": "#eab308", "Muşmula": "#b45309", "Mürdüm Eriği": "#581c87",
+      "Mimoza": "#eab308", "Muz": "#eab308", "Muşmula": "#b45309", "Mürdüm Eriği": "#581c87",
       "Mürver": "#312e81", "Nar": "#be123c", "Nektarin": "#ea580c", "Okaliptüs": "#0d9488",
       "Palmiye": "#15803d", "Papaya": "#f97316", "Pikan Cevizi": "#78350f", "Portakal": "#ea580c",
       "Salkım Söğüt": "#059669", "Sarı Erik": "#eab308", "Sedir": "#166534", "Selvi": "#14532d",
@@ -542,7 +665,6 @@
 
     window.VERIFIED_SPECIES_LIST = Object.keys(window.VERIFIED_SPECIES_COLORS).sort((a, b) => a.localeCompare(b, "tr"));
 
-    // Türkçe Karakter Duyarsız Normalize Fonksiyonu (mandalına -> mandalina, ıncır -> incir eşleşmesi için)
     window.normalizeTR = function(str) {
       return (str || "")
         .toLocaleLowerCase("tr-TR")
@@ -589,7 +711,6 @@
       cocoModel: null
     };
 
-    // Kaydet Butonu Kilidi Kontrolü (Hem geçerli tür seçilmiş olmalı hem en az 1 canlı fotoğraf çekilmiş olmalı)
     window.updateSubmitButtonState = function() {
       const submitBtn = document.getElementById("submitTreeBtn");
       const hasPhotos = window.appState.draftPhotos.length > 0;
@@ -597,7 +718,6 @@
       submitBtn.disabled = !(hasPhotos && hasSpecies);
     };
 
-    // Ağaç Ekleme Ekranındaki Özel Dokunmatik Otomatik Tamamlama Kutusu
     window.selectSpeciesInForm = function(speciesName) {
       const input = document.getElementById("treeTypeInput");
       const dropdown = document.getElementById("typeAutocompleteDropdown");
@@ -629,7 +749,6 @@
         return;
       }
 
-      // Önce yazdığı harflerle BAŞLAYANLARI en üste al, sonra içinde GEÇENLERİ sırala
       const startsWith = window.VERIFIED_SPECIES_LIST.filter(s => window.normalizeTR(s).startsWith(normQ));
       const contains = window.VERIFIED_SPECIES_LIST.filter(s => !window.normalizeTR(s).startsWith(normQ) && window.normalizeTR(s).includes(normQ));
       const matches = [...startsWith, ...contains];
@@ -658,7 +777,6 @@
       const preview = document.getElementById("livePinPreview");
       const hint = document.getElementById("typeValidationHint");
 
-      // Kullanıcının yazdığı metin katalogdaki gerçek bir türle tam eşleşiyor mu kontrol et
       const exactMatch = window.VERIFIED_SPECIES_LIST.find(s => window.normalizeTR(s) === window.normalizeTR(val));
       if (exactMatch) {
         const app = window.getTreePinAppearance(exactMatch);
@@ -701,7 +819,6 @@
       }
     });
 
-    // Ana Ekran Arama Kutusu İçin Akıllı Tamamlama
     window.selectSpeciesInMapSearch = function(speciesName) {
       const searchInput = document.getElementById("searchInput");
       searchInput.value = speciesName;
@@ -822,7 +939,6 @@
       ];
     })();
 
-    // Aktif Filtre Hatırlatıcı Hap & Büyüteç Durum Yönetimi
     window.syncFilterUI = function() {
       const searchVal = document.getElementById("searchInput").value.trim();
       const isRipe = window.appState.onlyFreshRipe;
@@ -1045,29 +1161,23 @@
     if (window.mobilenet) mobilenet.load().then(m => { window.appState.mobileNetModel = m; }).catch(() => {});
     if (window.cocoSsd) cocoSsd.load().then(m => { window.appState.cocoModel = m; }).catch(() => {});
 
+    // Esnek Doğa & Tam Gövde Fotoğraf Doğrulaması:
+    // Uzaktan gövdeli ağaçlar ve meyvesiz ağaçlar kabul edilir; yalnızca insan ve bariz ev içi eşyalar engellenir.
     window.verifyStrictTreeImage = async function(imgElement) {
       if (window.appState.cocoModel) {
-        const objects = await window.appState.cocoModel.detect(imgElement);
-        const forbiddenObjects = ["person", "car", "truck", "bus", "motorcycle", "bicycle", "chair", "couch", "bed", "dining table", "tv", "laptop", "cell phone", "toilet", "sink", "refrigerator", "bottle", "cup", "dog", "cat"];
-        const foundBad = objects.find(o => forbiddenObjects.includes(o.class) && o.score > 0.45);
-        if (foundBad) {
-          return {
-            ok: false,
-            reason: foundBad.class === "person"
-              ? "❌ Karede insan tespit edildi! İnsan olmadan sadece ağacı/meyveyi çekin."
-              : "❌ Karede yabancı nesne/araç/eşya tespit edildi! Sadece doğa/ağaç çekin."
-          };
-        }
-      }
-      if (window.appState.mobileNetModel) {
-        const preds = await window.appState.mobileNetModel.classify(imgElement);
-        const labels = preds.map(p => p.className.toLowerCase()).join(", ");
-        const natureKeywords = [
-          "tree", "leaf", "plant", "fruit", "flower", "blossom", "branch", "forest", "wood", "park", "garden", "grove", "orchard", "bush", "shrub", "grass", "ivy", "vine", "berry", "fig", "pomegranate", "apple", "pear", "cherry", "plum", "lemon", "orange", "olive", "walnut", "chestnut", "acorn", "nut", "mulberry", "blackberry", "rose", "pine", "oak", "maple", "willow", "palm", "fern", "moss", "bark", "stem", "bud", "petal", "seed", "crop", "harvest", "greenhouse", "valley", "hillside", "meadow"
-        ];
-        if (!natureKeywords.some(k => labels.includes(k))) {
-          return { ok: false, reason: "❌ Fotoğrafta ağaç, yaprak veya meyve algılanamadı. Lütfen yakından tekrar çekin." };
-        }
+        try {
+          const objects = await window.appState.cocoModel.detect(imgElement);
+          const forbiddenObjects = ["person", "bed", "couch", "tv", "laptop", "cell phone", "toilet", "sink", "refrigerator", "keyboard", "mouse"];
+          const foundBad = objects.find(o => forbiddenObjects.includes(o.class) && o.score > 0.55);
+          if (foundBad) {
+            return {
+              ok: false,
+              reason: foundBad.class === "person"
+                ? "❌ Karede insan tespit edildi! İnsan olmadan sadece ağacı çekin."
+                : "❌ Ev içi eşya/ekran tespit edildi! Lütfen dışarıda ağacın fotoğrafını çekin."
+            };
+          }
+        } catch (e) {}
       }
       return { ok: true };
     };
@@ -1111,7 +1221,7 @@
       }
 
       statusEl.classList.add("text-amber-600");
-      statusEl.textContent = "🔍 Yapay zeka canlı çekimde insan/nesne ve ağaç doğrulaması yapıyor...";
+      statusEl.textContent = "🔍 Fotoğraf kontrol ediliyor...";
 
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -1124,14 +1234,14 @@
             return;
           }
           const canvas = document.createElement("canvas");
-          const scale = Math.min(1, 500 / img.width);
+          const scale = Math.min(1, 550 / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          window.appState.draftPhotos.push(canvas.toDataURL("image/jpeg", 0.62));
+          window.appState.draftPhotos.push(canvas.toDataURL("image/jpeg", 0.65));
           window.renderDraftPhotos();
           statusEl.classList.replace("text-amber-600", "text-green-700");
-          statusEl.textContent = `✅ ${window.appState.draftPhotos.length}. canlı kare doğrulandı!`;
+          statusEl.textContent = `✅ ${window.appState.draftPhotos.length}. canlı kare eklendi!`;
         };
         img.src = ev.target.result;
       };
