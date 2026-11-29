@@ -50,56 +50,9 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Saf Beyaz Kar Yağışı & Süzülen Yılbaşı Figürleri */
-    @keyframes pureWhiteSnow {
-      0%   { transform: translateY(-20px) translateX(0px); opacity: 0.95; }
-      35%  { transform: translateY(35vh) translateX(16px); opacity: 0.95; }
-      70%  { transform: translateY(70vh) translateX(-12px); opacity: 0.85; }
-      100% { transform: translateY(105vh) translateX(8px); opacity: 0.15; }
-    }
-    .pure-snow-dot {
-      position: fixed;
-      top: -20px;
-      border-radius: 9999px;
-      background: #ffffff;
-      box-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 0 12px rgba(186, 230, 253, 0.7);
-      pointer-events: none;
-      animation-name: pureWhiteSnow;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
-    @keyframes sleighGlide {
-      0%   { transform: translateX(-140px) translateY(0px) rotate(-3deg); opacity: 0; }
-      10%  { opacity: 1; }
-      50%  { transform: translateX(50vw) translateY(-10px) rotate(2deg); opacity: 1; }
-      90%  { opacity: 1; }
-      100% { transform: translateX(115vw) translateY(4px) rotate(-2deg); opacity: 0; }
-    }
-    .ny-floating-figure {
-      position: fixed;
-      pointer-events: none;
-      user-select: none;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
-      animation-name: sleighGlide;
-      animation-timing-function: ease-in-out;
-      animation-iteration-count: infinite;
-    }
-    @keyframes bulbGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-    .ny-bulb { animation: bulbGlow 1.6s infinite; }
-    .ny-garland-rich {
-      background: linear-gradient(90deg, #064e3b 0%, #991b1b 50%, #064e3b 100%);
-      border-bottom: 2px solid #fbbf24;
-    }
   </style>
 </head>
 <body class="bg-stone-200 select-none overflow-hidden">
-
-  <!-- Saf Beyaz Kar & Yılbaşı Figürleri Katmanı (Haritaya dokunmayı engellemez) -->
-  <div id="newYearSnowLayer" class="fixed inset-0 z-[950] pointer-events-none overflow-hidden"></div>
 
   <!-- 2 Satırlı Çakışmasız Üst Menü -->
   <div class="fixed top-0 left-0 right-0 z-[1000] p-3 pointer-events-none flex flex-col gap-2">
@@ -120,8 +73,6 @@
       </button>
 
       <button type="button" id="profileBtn" class="bg-white shadow-lg rounded-2xl px-2.5 py-1.5 h-10 border border-stone-200 flex items-center gap-1.5 text-xs font-bold text-stone-800 active:scale-95 cursor-pointer relative shrink-0">
-        <!-- Yeni Yıl Modunda Profil Köşesinde Minik Noel Baba Şapkası -->
-        <span class="ny-decor hidden absolute -top-3 -left-2 text-base -rotate-12 pointer-events-none">🎅</span>
         <img id="topBarAvatar" class="hidden w-6 h-6 rounded-full object-cover border border-green-600 bg-green-50" />
         <span id="userRankIcon">👤</span>
         <span id="userBadgeText" class="max-w-[75px] truncate">Giriş</span>
@@ -169,57 +120,43 @@
 
   <!-- Alt Orta: Ağaç Ekle Butonu -->
   <div class="fixed bottom-5 left-0 right-0 z-[1000] px-4 flex justify-center pointer-events-none">
-    <button type="button" id="openAddModalBtn" class="pointer-events-auto bg-green-700 hover:bg-green-800 text-white font-bold py-3.5 px-6 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm active:scale-95 cursor-pointer relative">
-      <span class="ny-decor hidden absolute -top-2.5 -left-1 text-lg">🎄</span>
+    <button type="button" id="openAddModalBtn" class="pointer-events-auto bg-green-700 hover:bg-green-800 text-white font-bold py-3.5 px-6 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm active:scale-95 cursor-pointer">
       <i class="fa-solid fa-camera text-base"></i>
       <span>Çevrendeki Ağacı Çek & Ekle</span>
-      <span class="ny-decor hidden text-base">⛄</span>
     </button>
   </div>
 
   <!-- Favorilerim Modalı -->
   <div id="favoritesModal" class="hidden fixed inset-0 z-[2600] bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="ny-decor ny-garland-rich text-white text-[11px] font-extrabold px-4 py-2 flex items-center justify-between">
-        <span>🎄 Kış & Yeni Yıl Hasat Rotan</span>
-        <span class="flex items-center gap-1">⛄ <span class="ny-bulb">🔔</span> 🦌 🎁</span>
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-2">
+          <i class="fa-solid fa-bookmark text-amber-500"></i> Kaydettiğim Ağaçlar
+        </h2>
+        <button type="button" id="closeFavModalBtn" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="p-5 flex-1 flex flex-col overflow-hidden">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-2">
-            <i class="fa-solid fa-bookmark text-amber-500"></i> Kaydettiğim Ağaçlar
-          </h2>
-          <button type="button" id="closeFavModalBtn" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div id="favListContainer" class="space-y-2.5 overflow-y-auto flex-1 pr-1 mb-3"></div>
-        <a id="multiRouteBtn" href="#" target="_blank" class="hidden w-full bg-green-700 hover:bg-green-800 text-white text-xs font-extrabold py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
-          <i class="fa-solid fa-route text-sm"></i>
-          <span>Tüm Favorileri Tek Rotada Aç (Google Maps)</span>
-        </a>
-      </div>
+      <div id="favListContainer" class="space-y-2.5 overflow-y-auto flex-1 pr-1 mb-3"></div>
+      <a id="multiRouteBtn" href="#" target="_blank" class="hidden w-full bg-green-700 hover:bg-green-800 text-white text-xs font-extrabold py-3.5 rounded-2xl shadow-lg flex items-center justify-center gap-2">
+        <i class="fa-solid fa-route text-sm"></i>
+        <span>Tüm Favorileri Tek Rotada Aç (Google Maps)</span>
+      </a>
     </div>
   </div>
 
   <!-- Liderlik Tablosu Modalı -->
   <div id="leaderboardModal" class="hidden fixed inset-0 z-[2600] bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[85vh] flex flex-col">
-      <div class="ny-decor ny-garland-rich text-white text-[11px] font-extrabold px-4 py-2 flex items-center justify-between">
-        <span>🎅 Yeni Yılın Doğa Elçileri</span>
-        <span class="flex items-center gap-1">🎄 <span class="ny-bulb">✨</span> 🦌 🏆</span>
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-amber-500"></i> Doğa Elçileri (İlk 10)
+        </h2>
+        <button type="button" id="closeLeaderboardBtn" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="p-5 flex-1 flex flex-col overflow-hidden">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-base font-extrabold text-stone-900 flex items-center gap-2">
-            <i class="fa-solid fa-trophy text-amber-500"></i> Doğa Elçileri (İlk 10)
-          </h2>
-          <button type="button" id="closeLeaderboardBtn" class="w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        <div id="leaderboardListContainer" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
-      </div>
+      <div id="leaderboardListContainer" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
     </div>
   </div>
 
@@ -252,289 +189,250 @@
     </div>
   </div>
 
-  <!-- Ağaç Detay Modalı (Zengin Yeni Yıl Süslemeli) -->
+  <!-- Ağaç Detay Modalı -->
   <div id="detailModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end justify-center">
-    <div class="bg-white w-full max-w-xl box-border rounded-t-3xl overflow-hidden max-h-[90vh] flex flex-col shadow-2xl">
-      <!-- Zengin Yeni Yıl Çerçeve Şeridi -->
-      <div class="ny-decor ny-garland-rich text-white text-[11px] font-extrabold px-4 py-2 flex items-center justify-between shrink-0">
-        <span class="flex items-center gap-1.5">🎄 <span>Mutlu Yıllar · Doğayı Koru</span></span>
-        <span class="flex items-center gap-1 text-sm">⛄ <span class="ny-bulb">🔔</span> 🦌 🎅</span>
+    <div class="bg-white w-full max-w-xl box-border rounded-t-3xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto overflow-x-hidden shadow-2xl">
+      <div class="flex justify-between items-start gap-2 mb-3">
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap gap-1.5 mb-1">
+            <span id="detailStatusBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+            <span id="detailRipenessBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+            <span id="detailDateBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700"></span>
+            <span id="detailDistBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700"></span>
+          </div>
+          <h2 id="detailTitle" class="text-xl font-extrabold text-stone-900 truncate"></h2>
+          <button type="button" id="detailAuthorBtn" class="text-xs text-green-700 font-bold underline mt-0.5 cursor-pointer flex items-center gap-1.5 text-left"></button>
+        </div>
+        <button type="button" id="closeDetailBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto overflow-x-hidden flex-1">
-        <div class="flex justify-between items-start gap-2 mb-3">
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap gap-1.5 mb-1">
-              <span id="detailStatusBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
-              <span id="detailRipenessBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
-              <span id="detailDateBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700"></span>
-              <span id="detailDistBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700"></span>
-            </div>
-            <h2 id="detailTitle" class="text-xl font-extrabold text-stone-900 truncate"></h2>
-            <button type="button" id="detailAuthorBtn" class="text-xs text-green-700 font-bold underline mt-0.5 cursor-pointer flex items-center gap-1.5 text-left"></button>
-          </div>
-          <button type="button" id="closeDetailBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer shrink-0">
-            <i class="fa-solid fa-xmark"></i>
+      <div class="mb-3">
+        <img id="detailImg" src="" alt="Ağaç" class="w-full h-52 object-cover rounded-2xl bg-stone-200 border border-stone-200" />
+        <div id="detailGalleryThumbs" class="flex gap-2 mt-2"></div>
+      </div>
+
+      <p id="detailNote" class="text-sm text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-100 mb-3 break-words"></p>
+
+      <!-- Beğeni, Favoriye Kaydet & Durum Güncelleme -->
+      <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 mb-3 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="likeTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
+            <i id="likeHeartIcon" class="fa-regular fa-heart text-sm"></i>
+            <span id="likeCountText">Beğen (0)</span>
+          </button>
+          <button type="button" id="favTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
+            <i id="favBookmarkIcon" class="fa-regular fa-bookmark text-sm"></i>
+            <span id="favBtnText">Kaydet</span>
           </button>
         </div>
-
-        <div class="mb-3">
-          <img id="detailImg" src="" alt="Ağaç" class="w-full h-52 object-cover rounded-2xl bg-stone-200 border border-stone-200" />
-          <div id="detailGalleryThumbs" class="flex gap-2 mt-2"></div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <button type="button" data-ripe="Olgun" class="ripe-update-btn bg-green-600 text-white py-2 rounded-xl font-bold cursor-pointer">🟢 Olgun</button>
+          <button type="button" data-ripe="Ham" class="ripe-update-btn bg-amber-500 text-white py-2 rounded-xl font-bold cursor-pointer">🟡 Ham</button>
+          <button type="button" data-ripe="Geçti" class="ripe-update-btn bg-stone-500 text-white py-2 rounded-xl font-bold cursor-pointer">⚪ Geçti</button>
         </div>
+        <div id="ripenessTimerHint" class="text-[11px] text-stone-500 font-medium text-center"></div>
+      </div>
 
-        <p id="detailNote" class="text-sm text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-100 mb-3 break-words"></p>
-
-        <!-- Beğeni, Favoriye Kaydet & Durum Güncelleme -->
-        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 mb-3 space-y-2.5">
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="likeTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
-              <i id="likeHeartIcon" class="fa-regular fa-heart text-sm"></i>
-              <span id="likeCountText">Beğen (0)</span>
-            </button>
-            <button type="button" id="favTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
-              <i id="favBookmarkIcon" class="fa-regular fa-bookmark text-sm"></i>
-              <span id="favBtnText">Kaydet</span>
-            </button>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 text-xs">
-            <button type="button" data-ripe="Olgun" class="ripe-update-btn bg-green-600 text-white py-2 rounded-xl font-bold cursor-pointer">🟢 Olgun</button>
-            <button type="button" data-ripe="Ham" class="ripe-update-btn bg-amber-500 text-white py-2 rounded-xl font-bold cursor-pointer">🟡 Ham</button>
-            <button type="button" data-ripe="Geçti" class="ripe-update-btn bg-stone-500 text-white py-2 rounded-xl font-bold cursor-pointer">⚪ Geçti</button>
-          </div>
-          <div id="ripenessTimerHint" class="text-[11px] text-stone-500 font-medium text-center"></div>
+      <!-- Konum Doğrulama & Şikayet -->
+      <div class="bg-green-50 border border-green-200 rounded-2xl p-3.5 mb-3">
+        <div class="flex justify-between items-center gap-2 mb-2">
+          <span class="text-xs font-bold text-green-900">Ağacın yanındaysan doğrula:</span>
+          <span id="verifyCounts" class="text-xs font-semibold text-green-700 shrink-0">0 Onay · 0 Şikayet</span>
         </div>
-
-        <!-- Konum Doğrulama & Şikayet -->
-        <div class="bg-green-50 border border-green-200 rounded-2xl p-3.5 mb-3">
-          <div class="flex justify-between items-center gap-2 mb-2">
-            <span class="text-xs font-bold text-green-900">Ağacın yanındaysan doğrula:</span>
-            <span id="verifyCounts" class="text-xs font-semibold text-green-700 shrink-0">0 Onay · 0 Şikayet</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="verifyYesBtn" class="bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-check"></i> Evet, Burada (+3 P)
-            </button>
-            <button type="button" id="verifyNoBtn" class="bg-white border border-red-200 text-red-600 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-flag"></i> Uygunsuz / Yok
-            </button>
-          </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="verifyYesBtn" class="bg-green-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-check"></i> Evet, Burada (+3 P)
+          </button>
+          <button type="button" id="verifyNoBtn" class="bg-white border border-red-200 text-red-600 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-flag"></i> Uygunsuz / Yok
+          </button>
         </div>
+      </div>
 
-        <!-- Admin Denetim Kutusu -->
-        <div id="adminTreeActionBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 mb-3 space-y-2">
-          <div class="text-xs font-extrabold text-red-800 flex items-center justify-between">
-            <span>🛡️ YÖNETİCİ DENETİM KARARI</span>
-            <span id="adminTreeReportCount" class="bg-red-600 text-white px-2 py-0.5 rounded-full text-[10px]"></span>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" id="adminClearReportBtn" class="bg-emerald-600 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">✅ Şikayet Fake</button>
-            <button type="button" id="adminDeleteTreeBtn" class="bg-red-600 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">🗑️ Kaydı Sil</button>
-            <button type="button" id="adminBanAuthorBtn" class="bg-stone-900 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">🚫 Kişiyi Banla</button>
-          </div>
+      <!-- Admin Denetim Kutusu -->
+      <div id="adminTreeActionBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 mb-3 space-y-2">
+        <div class="text-xs font-extrabold text-red-800 flex items-center justify-between">
+          <span>🛡️ YÖNETİCİ DENETİM KARARI</span>
+          <span id="adminTreeReportCount" class="bg-red-600 text-white px-2 py-0.5 rounded-full text-[10px]"></span>
         </div>
-
-        <a id="directionsLink" href="#" target="_blank" class="w-full bg-stone-900 text-white text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 mb-5">
-          <i class="fa-solid fa-diamond-turn-right"></i> Google Maps ile Yol Tarifi Al
-        </a>
-
-        <!-- Yorumlar + Yeni Yıl Hızlı Emoji Şeridi -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-stone-800">Yorumlar (+1 Puan)</h3>
-            <div class="ny-decor flex items-center gap-1">
-              <button type="button" onclick="window.appendCommentEmoji('🎄')" class="bg-red-50 border border-red-200 rounded-lg px-2 py-0.5 text-xs cursor-pointer">🎄</button>
-              <button type="button" onclick="window.appendCommentEmoji('⛄')" class="bg-sky-50 border border-sky-200 rounded-lg px-2 py-0.5 text-xs cursor-pointer">⛄</button>
-              <button type="button" onclick="window.appendCommentEmoji('🎅')" class="bg-rose-50 border border-rose-200 rounded-lg px-2 py-0.5 text-xs cursor-pointer">🎅</button>
-              <button type="button" onclick="window.appendCommentEmoji('🦌')" class="bg-amber-50 border border-amber-200 rounded-lg px-2 py-0.5 text-xs cursor-pointer">🦌</button>
-            </div>
-          </div>
-          <div id="commentsList" class="space-y-2 mb-3 max-h-48 overflow-y-auto"></div>
-          <form id="commentForm" class="flex gap-2">
-            <input id="commentInput" type="text" maxlength="180" placeholder="Yeni yıl doğa notunu yaz..." class="flex-1 bg-stone-100 rounded-xl px-3.5 py-2.5 text-xs outline-none" required />
-            <button type="submit" class="bg-green-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Gönder</button>
-          </form>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="adminClearReportBtn" class="bg-emerald-600 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">✅ Şikayet Fake</button>
+          <button type="button" id="adminDeleteTreeBtn" class="bg-red-600 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">🗑️ Kaydı Sil</button>
+          <button type="button" id="adminBanAuthorBtn" class="bg-stone-900 text-white text-[11px] font-bold py-2 rounded-xl cursor-pointer">🚫 Kişiyi Banla</button>
         </div>
+      </div>
+
+      <a id="directionsLink" href="#" target="_blank" class="w-full bg-stone-900 text-white text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 mb-5">
+        <i class="fa-solid fa-diamond-turn-right"></i> Google Maps ile Yol Tarifi Al
+      </a>
+
+      <!-- Yorumlar -->
+      <div>
+        <h3 class="text-sm font-bold text-stone-800 mb-2">Yorumlar (+1 Puan)</h3>
+        <div id="commentsList" class="space-y-2 mb-3 max-h-48 overflow-y-auto"></div>
+        <form id="commentForm" class="flex gap-2">
+          <input id="commentInput" type="text" maxlength="180" placeholder="Yorum yaz..." class="flex-1 bg-stone-100 rounded-xl px-3.5 py-2.5 text-xs outline-none" required />
+          <button type="submit" class="bg-green-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Gönder</button>
+        </form>
       </div>
     </div>
   </div>
 
   <!-- Ağaç Ekleme Modalı -->
   <div id="addModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] flex flex-col shadow-2xl">
-      <div class="ny-decor ny-garland-rich text-white text-[11px] font-extrabold px-4 py-2 flex items-center justify-between shrink-0">
-        <span>🎄 Kış & Yeni Yıl Keşfi</span>
-        <span>⛄ 📸 🦌 ✨</span>
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-extrabold text-stone-900">Canlı Ağaç Kaydı (+5 Puan)</h2>
+        <button type="button" id="closeAddModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="p-5 overflow-y-auto flex-1">
-        <div class="flex justify-between items-center mb-4">
-          <h2 class="text-lg font-extrabold text-stone-900">Canlı Ağaç Kaydı (+5 Puan)</h2>
-          <button type="button" id="closeAddModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+      <form id="addTreeForm" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="relative">
+            <label class="block text-xs font-bold text-stone-700 mb-1">Ağaç / Meyve Adı</label>
+            <div class="flex items-center gap-2">
+              <input id="treeTypeInput" type="text" autocomplete="off" maxlength="25" placeholder="Harf yaz: Erik, Man..." class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-semibold text-stone-900 border-2 border-transparent focus:border-green-500" required />
+              <div id="livePinPreview" class="custom-pin shrink-0" style="background:#15803d; width:40px; height:40px; font-size:11px;">?</div>
+            </div>
+            <div id="typeAutocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-stone-200 rounded-2xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-stone-100"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1">Durumu</label>
+            <select id="treeRipeness" class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-medium" required>
+              <option value="Olgun">🟢 Meyvesi Olgun / Sağlıklı</option>
+              <option value="Ham">🟡 Henüz Ham</option>
+              <option value="Geçti">⚪ Mevsimi Geçti</option>
+            </select>
+          </div>
         </div>
-        <form id="addTreeForm" class="space-y-3.5">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="relative">
-              <label class="block text-xs font-bold text-stone-700 mb-1">Ağaç / Meyve Adı</label>
-              <div class="flex items-center gap-2">
-                <input id="treeTypeInput" type="text" autocomplete="off" maxlength="25" placeholder="Harf yaz: Erik, Man..." class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-semibold text-stone-900 border-2 border-transparent focus:border-green-500" required />
-                <div id="livePinPreview" class="custom-pin shrink-0" style="background:#15803d; width:40px; height:40px; font-size:11px;">?</div>
-              </div>
-              <div id="typeAutocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-stone-200 rounded-2xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-stone-100"></div>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-stone-700 mb-1">Durumu</label>
-              <select id="treeRipeness" class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-medium" required>
-                <option value="Olgun">🟢 Meyvesi Olgun / Sağlıklı</option>
-                <option value="Ham">🟡 Henüz Ham</option>
-                <option value="Geçti">⚪ Mevsimi Geçti</option>
-              </select>
-            </div>
-          </div>
-          <p id="typeValidationHint" class="text-[11px] font-semibold text-stone-500 -mt-2">Harf yazdıkça alttan çıkan doğru meyve/ağaç adına dokunun.</p>
+        <p id="typeValidationHint" class="text-[11px] font-semibold text-stone-500 -mt-2">Harf yazdıkça alttan çıkan doğru meyve/ağaç adına dokunun.</p>
 
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <label class="text-xs font-bold text-stone-700">Canlı Kamera Çekimi (En Fazla 3 Kare)</label>
-              <span id="photoCountBadge" class="text-[11px] font-bold text-green-700">0 / 3</span>
-            </div>
-            <div id="addedPhotosGrid" class="grid grid-cols-3 gap-2 mb-2"></div>
-            <label id="addPhotoBoxLabel" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-green-400 rounded-2xl bg-green-50 cursor-pointer text-center px-4 active:scale-98">
-              <i class="fa-solid fa-camera text-2xl text-green-700 mb-1"></i>
-              <span class="text-xs font-extrabold text-green-900">Kamerayı Aç ve Ağacı Çek</span>
-              <span class="text-[10px] text-green-700 mt-0.5">Ağacı gövdesiyle uzaktan veya meyvesini yakından çekebilirsin</span>
-              <input id="treePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
-            </label>
-            <p id="aiCheckStatus" class="hidden text-[11px] font-bold mt-1.5 text-center"></p>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-bold text-stone-700">Canlı Kamera Çekimi (En Fazla 3 Kare)</label>
+            <span id="photoCountBadge" class="text-[11px] font-bold text-green-700">0 / 3</span>
           </div>
+          <div id="addedPhotosGrid" class="grid grid-cols-3 gap-2 mb-2"></div>
+          <label id="addPhotoBoxLabel" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-green-400 rounded-2xl bg-green-50 cursor-pointer text-center px-4 active:scale-98">
+            <i class="fa-solid fa-camera text-2xl text-green-700 mb-1"></i>
+            <span class="text-xs font-extrabold text-green-900">Kamerayı Aç ve Ağacı Çek</span>
+            <span class="text-[10px] text-green-700 mt-0.5">Ağacı gövdesiyle uzaktan veya meyvesini yakından çekebilirsin</span>
+            <input id="treePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <p id="aiCheckStatus" class="hidden text-[11px] font-bold mt-1.5 text-center"></p>
+        </div>
 
-          <div>
-            <label class="block text-xs font-bold text-stone-700 mb-1">Konum Tarifi / Not</label>
-            <input id="treeNote" type="text" maxlength="150" placeholder="Örn: Parkın güney girişinde" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-          </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1">Konum Tarifi / Not</label>
+          <input id="treeNote" type="text" maxlength="150" placeholder="Örn: Parkın güney girişinde" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
 
-          <div class="bg-stone-100 p-3 rounded-xl flex items-center justify-between text-xs">
-            <span class="text-stone-600"><i class="fa-solid fa-location-dot text-green-700 mr-1"></i> <b id="selectedCoordsText">Mevcut Konum</b></span>
-            <button type="button" id="pickMapCenterBtn" class="text-green-700 font-bold underline cursor-pointer">İnce Ayar (Maks. 150m)</button>
-          </div>
+        <div class="bg-stone-100 p-3 rounded-xl flex items-center justify-between text-xs">
+          <span class="text-stone-600"><i class="fa-solid fa-location-dot text-green-700 mr-1"></i> <b id="selectedCoordsText">Mevcut Konum</b></span>
+          <button type="button" id="pickMapCenterBtn" class="text-green-700 font-bold underline cursor-pointer">İnce Ayar (Maks. 150m)</button>
+        </div>
 
-          <button type="submit" id="submitTreeBtn" class="w-full bg-green-700 text-white font-bold py-3.5 rounded-2xl shadow-lg text-sm cursor-pointer disabled:opacity-50" disabled>
-            Haritaya Kaydet
-          </button>
-        </form>
-      </div>
+        <button type="submit" id="submitTreeBtn" class="w-full bg-green-700 text-white font-bold py-3.5 rounded-2xl shadow-lg text-sm cursor-pointer disabled:opacity-50" disabled>
+          Haritaya Kaydet
+        </button>
+      </form>
     </div>
   </div>
 
   <!-- Hesabım & Profil Ekranı -->
   <div id="authModal" class="hidden fixed inset-0 z-[2500] bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
-      <div class="ny-decor ny-garland-rich text-white text-[11px] font-extrabold px-4 py-2 flex items-center justify-between shrink-0">
-        <span>🎅 Mutlu Yıllar Doğa Sever!</span>
-        <span>🎄 ⛄ 🦌 ✨</span>
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-lg font-extrabold text-stone-900">Hesabım</h2>
+        <button type="button" id="closeAuthModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="p-5 overflow-y-auto flex-1">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-lg font-extrabold text-stone-900">Hesabım</h2>
-          <button type="button" id="closeAuthModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
+
+      <div id="authForms">
+        <p class="text-xs text-stone-500 mb-3">Gmail, Hotmail, Outlook veya iCloud e-posta adresinle giriş yap veya kayıt ol.</p>
+        <form id="loginForm" class="space-y-3">
+          <input id="authName" type="text" placeholder="Adın veya Rumuzun (Kayıt için)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+          <input id="authEmail" type="email" placeholder="E-posta (Gmail, Hotmail, iCloud...)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
+          <input id="authPassword" type="password" placeholder="Şifren (en az 6 karakter)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="submit" id="btnLogin" class="bg-stone-900 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Giriş Yap</button>
+            <button type="submit" id="btnRegister" class="bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Kayıt Ol</button>
+          </div>
+          <div class="text-center pt-1">
+            <button type="button" id="forgotPassBtn" class="text-[11px] font-bold text-stone-500 underline cursor-pointer">Şifremi Unuttum (E-posta ile Sıfırla)</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="profileView" class="hidden space-y-4">
+        <div id="bannedWarningBanner" class="hidden bg-red-700 text-white text-xs font-extrabold p-3 rounded-xl text-center">
+          🚫 Hesabınız topluluk kuralları ihlali nedeniyle kısıtlanmıştır.
         </div>
 
-        <div id="authForms">
-          <p class="text-xs text-stone-500 mb-3">Gmail, Hotmail, Outlook veya iCloud e-posta adresinle giriş yap veya kayıt ol.</p>
-          <form id="loginForm" class="space-y-3">
-            <input id="authName" type="text" placeholder="Adın veya Rumuzun (Kayıt için)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-            <input id="authEmail" type="email" placeholder="E-posta (Gmail, Hotmail, iCloud...)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
-            <input id="authPassword" type="password" placeholder="Şifren (en az 6 karakter)" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button type="submit" id="btnLogin" class="bg-stone-900 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Giriş Yap</button>
-              <button type="submit" id="btnRegister" class="bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer">Kayıt Ol</button>
-            </div>
-            <div class="text-center pt-1">
-              <button type="button" id="forgotPassBtn" class="text-[11px] font-bold text-stone-500 underline cursor-pointer">Şifremi Unuttum (E-posta ile Sıfırla)</button>
-            </div>
-          </form>
+        <div id="adminBanner" class="hidden bg-red-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl text-center">
+          🛡️ YÖNETİCİ HESABI AKTİF
         </div>
 
-        <div id="profileView" class="hidden space-y-4">
-          <div id="bannedWarningBanner" class="hidden bg-red-700 text-white text-xs font-extrabold p-3 rounded-xl text-center">
-            🚫 Hesabınız topluluk kuralları ihlali nedeniyle kısıtlanmıştır.
+        <div class="bg-gradient-to-br from-green-50 to-emerald-100 border border-green-200 rounded-2xl p-4 text-center">
+          <img id="profileAvatarImg" class="hidden w-20 h-20 rounded-full object-cover border-2 border-green-700 mx-auto shadow bg-white" />
+          <div id="profileRankEmoji" class="w-20 h-20 bg-white border-2 border-green-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-sm">🌱</div>
+
+          <div class="mt-2">
+            <span id="profileRankBadge" class="inline-block bg-green-700 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full mb-1">Tohum</span>
+            <h3 id="profileDisplayName" class="font-extrabold text-stone-900 text-base">Kullanıcı</h3>
+            <p id="profileSubInfo" class="text-[11px] text-stone-600 font-medium"></p>
           </div>
 
-          <div id="adminBanner" class="hidden bg-red-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl text-center">
-            🛡️ YÖNETİCİ HESABI AKTİF
+          <div class="mt-3">
+            <button type="button" id="openEditProfileBtn" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-xs font-bold px-4 py-2 rounded-xl shadow-sm cursor-pointer">
+              <i class="fa-solid fa-pen text-green-700"></i>
+              <span>Profili Düzenle</span>
+            </button>
           </div>
 
-          <div class="bg-gradient-to-br from-green-50 to-emerald-100 border border-green-200 rounded-2xl p-4 text-center relative">
-            <span class="ny-decor hidden absolute top-2 right-3 text-2xl">🎄</span>
-            <span class="ny-decor hidden absolute top-2 left-3 text-2xl">⛄</span>
-            <img id="profileAvatarImg" class="hidden w-20 h-20 rounded-full object-cover border-2 border-green-700 mx-auto shadow bg-white" />
-            <div id="profileRankEmoji" class="w-20 h-20 bg-white border-2 border-green-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-sm">🌱</div>
-
-            <div class="mt-2">
-              <span id="profileRankBadge" class="inline-block bg-green-700 text-white text-[11px] font-extrabold px-3 py-0.5 rounded-full mb-1">Tohum</span>
-              <h3 id="profileDisplayName" class="font-extrabold text-stone-900 text-base">Kullanıcı</h3>
-              <p id="profileSubInfo" class="text-[11px] text-stone-600 font-medium"></p>
+          <div class="bg-white/80 rounded-xl p-2.5 text-left mt-3">
+            <div class="flex justify-between text-[11px] font-bold text-stone-700 mb-1">
+              <span id="profilePointsText">0 Puan</span>
+              <span id="nextRankText" class="text-green-700">Sonraki: Fidan (50 P)</span>
             </div>
-
-            <div class="mt-3">
-              <button type="button" id="openEditProfileBtn" class="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-xs font-bold px-4 py-2 rounded-xl shadow-sm cursor-pointer">
-                <i class="fa-solid fa-pen text-green-700"></i>
-                <span>Profili Düzenle</span>
-              </button>
-            </div>
-
-            <div class="bg-white/80 rounded-xl p-2.5 text-left mt-3">
-              <div class="flex justify-between text-[11px] font-bold text-stone-700 mb-1">
-                <span id="profilePointsText">0 Puan</span>
-                <span id="nextRankText" class="text-green-700">Sonraki: Fidan (50 P)</span>
-              </div>
-              <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden">
-                <div id="rankProgressBar" class="bg-green-600 h-full transition-all duration-500" style="width: 0%"></div>
-              </div>
+            <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden">
+              <div id="rankProgressBar" class="bg-green-600 h-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
-
-          <!-- Yönetici Denetim & Konsept Kontrol Paneli (Tüm Kullanıcılarda Eşzamanlı) -->
-          <div id="adminPanelBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 space-y-3">
-            <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-red-200">
-              <div>
-                <div class="text-xs font-extrabold text-stone-900">🎄 Yeni Yıl Konsepti</div>
-                <div class="text-[10px] text-stone-500">Tüm kullanıcılarda aynı anda açılır/kapanır</div>
-              </div>
-              <button type="button" id="toggleNewYearThemeBtn" class="bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl cursor-pointer">AÇIK (Kapat)</button>
-            </div>
-
-            <div class="flex justify-between items-center">
-              <span class="text-xs font-extrabold text-red-900">🚨 Şikayet & Denetim Merkezi</span>
-              <span id="totalReportsBadge" class="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
-            </div>
-            <div id="adminReportsContainer" class="space-y-2 max-h-60 overflow-y-auto"></div>
-            <div class="border-t border-red-200 pt-2">
-              <div class="text-[11px] font-bold text-red-800 mb-1">🚫 Engellenen Hesaplar</div>
-              <div id="bannedUsersList" class="space-y-1 text-[11px]"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-stone-100 p-2.5 rounded-xl">
-              <div id="statTrees" class="font-extrabold text-green-700 text-base">0</div>
-              <div class="text-[10px] text-stone-500 font-semibold">Paylaşım (+5)</div>
-            </div>
-            <div class="bg-stone-100 p-2.5 rounded-xl">
-              <div id="statVerifies" class="font-extrabold text-green-700 text-base">0</div>
-              <div class="text-[10px] text-stone-500 font-semibold">Onay (+3)</div>
-            </div>
-            <div class="bg-stone-100 p-2.5 rounded-xl">
-              <div id="statComments" class="font-extrabold text-green-700 text-base">0</div>
-              <div class="text-[10px] text-stone-500 font-semibold">Yorum (+1)</div>
-            </div>
-          </div>
-
-          <button type="button" id="logoutBtn" class="w-full bg-red-50 text-red-600 font-bold py-2.5 rounded-xl text-xs cursor-pointer">Çıkış Yap</button>
         </div>
+
+        <div id="adminPanelBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 space-y-3">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-extrabold text-red-900">🚨 Şikayet & Denetim Merkezi</span>
+            <span id="totalReportsBadge" class="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="adminReportsContainer" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          <div class="border-t border-red-200 pt-2">
+            <div class="text-[11px] font-bold text-red-800 mb-1">🚫 Engellenen Hesaplar</div>
+            <div id="bannedUsersList" class="space-y-1 text-[11px]"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-stone-100 p-2.5 rounded-xl">
+            <div id="statTrees" class="font-extrabold text-green-700 text-base">0</div>
+            <div class="text-[10px] text-stone-500 font-semibold">Paylaşım (+5)</div>
+          </div>
+          <div class="bg-stone-100 p-2.5 rounded-xl">
+            <div id="statVerifies" class="font-extrabold text-green-700 text-base">0</div>
+            <div class="text-[10px] text-stone-500 font-semibold">Onay (+3)</div>
+          </div>
+          <div class="bg-stone-100 p-2.5 rounded-xl">
+            <div id="statComments" class="font-extrabold text-green-700 text-base">0</div>
+            <div class="text-[10px] text-stone-500 font-semibold">Yorum (+1)</div>
+          </div>
+        </div>
+
+        <button type="button" id="logoutBtn" class="w-full bg-red-50 text-red-600 font-bold py-2.5 rounded-xl text-xs cursor-pointer">Çıkış Yap</button>
       </div>
     </div>
   </div>
@@ -613,57 +511,6 @@
     // BURAYA KENDİ YÖNETİCİ E-POSTA ADRESİNİ YAZ:
     window.ADMIN_EMAIL = "hsynckm@gmail.com";
 
-    // Zengin Yeni Yıl & Saf Beyaz Kar Efekti Yönetimi
-    window.newYearModeEnabled = true;
-
-    window.applyNewYearTheme = function() {
-      const snowLayer = document.getElementById("newYearSnowLayer");
-      const toggleBtn = document.getElementById("toggleNewYearThemeBtn");
-      document.querySelectorAll(".ny-decor").forEach(el => {
-        el.classList.toggle("hidden", !window.newYearModeEnabled);
-      });
-
-      if (window.newYearModeEnabled) {
-        if (!snowLayer.innerHTML) {
-          let html = "";
-          // 28 adet saf beyaz parıltılı kar tanesi
-          for (let i = 0; i < 28; i++) {
-            const left = (Math.random() * 98).toFixed(1);
-            const dur = (6 + Math.random() * 7).toFixed(1);
-            const delay = (Math.random() * 8).toFixed(1);
-            const size = 4 + Math.round(Math.random() * 6);
-            html += `<span class="pure-snow-dot" style="left:${left}%; width:${size}px; height:${size}px; animation-duration:${dur}s; animation-delay:-${delay}s;"></span>`;
-          }
-          // Ekrandan süzülen yılbaşı figürleri (Noel Baba & Geyik, Kardan Adam, Yılbaşı Şapkası)
-          html += `
-            <span class="ny-floating-figure text-2xl" style="top:13%; animation-duration:22s; animation-delay:-4s;">🦌🛷🎅</span>
-            <span class="ny-floating-figure text-xl" style="top:28%; animation-duration:28s; animation-delay:-14s;">⛄❄️</span>
-            <span class="ny-floating-figure text-xl" style="top:44%; animation-duration:25s; animation-delay:-9s;">🎄🎁</span>
-          `;
-          snowLayer.innerHTML = html;
-        }
-        snowLayer.classList.remove("hidden");
-        if (toggleBtn) {
-          toggleBtn.textContent = "AÇIK (Kapat)";
-          toggleBtn.className = "bg-emerald-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl cursor-pointer";
-        }
-      } else {
-        snowLayer.classList.add("hidden");
-        if (toggleBtn) {
-          toggleBtn.textContent = "KAPALI (Aç)";
-          toggleBtn.className = "bg-stone-600 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-xl cursor-pointer";
-        }
-      }
-    };
-
-    window.appendCommentEmoji = function(emoji) {
-      const input = document.getElementById("commentInput");
-      input.value = (input.value + " " + emoji).trim();
-      input.focus();
-    };
-
-    window.applyNewYearTheme();
-
     // 115+ Doğrulanmış Meyve, Yemiş, Şifalı Bitki ve Orman Ağacı Kataloğu & Doğal Renkleri
     window.VERIFIED_SPECIES_COLORS = {
       "Ahududu": "#e11d48", "Akasya": "#0d9488", "Alıç": "#ea580c", "Altıntop": "#eab308",
@@ -692,4 +539,1600 @@
       "Zeytin": "#3f6212"
     };
 
-    window.
+    window.VERIFIED_SPECIES_LIST = Object.keys(window.VERIFIED_SPECIES_COLORS).sort((a, b) => a.localeCompare(b, "tr"));
+
+    window.normalizeTR = function(str) {
+      return (str || "")
+        .toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .trim();
+    };
+
+    window.getTreePinAppearance = function(rawType) {
+      const clean = (rawType || "Ağaç").trim();
+      const formattedName = clean.charAt(0).toLocaleUpperCase("tr-TR") + clean.slice(1);
+      const label = formattedName.length <= 4 ? formattedName : formattedName.slice(0, 4) + ".";
+
+      const exactKey = window.VERIFIED_SPECIES_LIST.find(k => window.normalizeTR(k) === window.normalizeTR(formattedName));
+      let color = exactKey ? window.VERIFIED_SPECIES_COLORS[exactKey] : null;
+      if (!color) {
+        const partialKey = window.VERIFIED_SPECIES_LIST.find(k => window.normalizeTR(formattedName).includes(window.normalizeTR(k)));
+        color = partialKey ? window.VERIFIED_SPECIES_COLORS[partialKey] : "#15803d";
+      }
+      return { fullName: exactKey || formattedName, label, color, isVerifiedSpecies: Boolean(exactKey) };
+    };
+
+    window.appState = {
+      userLocation: [40.7654, 29.9408],
+      hasRealGPS: false,
+      selectedCoords: null,
+      onlyFreshRipe: false,
+      searchOpen: false,
+      selectedValidSpecies: "",
+      allTrees: [],
+      allUsers: {},
+      notifications: [],
+      selectedTreeId: null,
+      highlightedCommentIdx: null,
+      draftPhotos: [],
+      authMode: "login",
+      currentUser: null,
+      lastKnownLevel: null,
+      mobileNetModel: null,
+      cocoModel: null
+    };
+
+    window.updateSubmitButtonState = function() {
+      const submitBtn = document.getElementById("submitTreeBtn");
+      const hasPhotos = window.appState.draftPhotos.length > 0;
+      const hasSpecies = Boolean(window.appState.selectedValidSpecies);
+      submitBtn.disabled = !(hasPhotos && hasSpecies);
+    };
+
+    window.selectSpeciesInForm = function(speciesName) {
+      const input = document.getElementById("treeTypeInput");
+      const dropdown = document.getElementById("typeAutocompleteDropdown");
+      const preview = document.getElementById("livePinPreview");
+      const hint = document.getElementById("typeValidationHint");
+
+      const app = window.getTreePinAppearance(speciesName);
+      input.value = app.fullName;
+      window.appState.selectedValidSpecies = app.fullName;
+
+      preview.textContent = app.label;
+      preview.style.background = app.color;
+
+      input.classList.remove("border-red-400");
+      input.classList.add("border-green-500");
+      hint.className = "text-[11px] font-bold text-green-700 -mt-2";
+      hint.textContent = `✅ "${app.fullName}" seçildi (Haritada "${app.label}" olarak görünecek)`;
+
+      dropdown.classList.add("hidden");
+      window.updateSubmitButtonState();
+    };
+
+    window.renderTypeDropdown = function(queryStr) {
+      const dropdown = document.getElementById("typeAutocompleteDropdown");
+      const normQ = window.normalizeTR(queryStr);
+
+      if (!normQ) {
+        dropdown.classList.add("hidden");
+        return;
+      }
+
+      const startsWith = window.VERIFIED_SPECIES_LIST.filter(s => window.normalizeTR(s).startsWith(normQ));
+      const contains = window.VERIFIED_SPECIES_LIST.filter(s => !window.normalizeTR(s).startsWith(normQ) && window.normalizeTR(s).includes(normQ));
+      const matches = [...startsWith, ...contains];
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="p-3 text-xs text-red-600 font-bold text-center">❌ "${queryStr}" ile eşleşen bir meyve veya ağaç bulunamadı. Harfleri kontrol edin.</div>`;
+        dropdown.classList.remove("hidden");
+        return;
+      }
+
+      dropdown.innerHTML = matches.map(species => {
+        const app = window.getTreePinAppearance(species);
+        return `
+          <button type="button" onmousedown="window.selectSpeciesInForm('${species}')" onclick="window.selectSpeciesInForm('${species}')" class="w-full px-3 py-2.5 flex items-center justify-between hover:bg-green-50 active:bg-green-100 text-left cursor-pointer">
+            <span class="font-bold text-stone-900 text-xs sm:text-sm">${species}</span>
+            <span class="inline-flex items-center justify-center rounded-full text-white font-extrabold text-[10px] px-2 h-6 shadow-sm" style="background:${app.color}">${app.label}</span>
+          </button>
+        `;
+      }).join("");
+      dropdown.classList.remove("hidden");
+    };
+
+    const typeInputEl = document.getElementById("treeTypeInput");
+    typeInputEl.addEventListener("input", (e) => {
+      const val = e.target.value;
+      const preview = document.getElementById("livePinPreview");
+      const hint = document.getElementById("typeValidationHint");
+
+      const exactMatch = window.VERIFIED_SPECIES_LIST.find(s => window.normalizeTR(s) === window.normalizeTR(val));
+      if (exactMatch) {
+        const app = window.getTreePinAppearance(exactMatch);
+        window.appState.selectedValidSpecies = app.fullName;
+        preview.textContent = app.label;
+        preview.style.background = app.color;
+        typeInputEl.classList.remove("border-red-400");
+        typeInputEl.classList.add("border-green-500");
+        hint.className = "text-[11px] font-bold text-green-700 -mt-2";
+        hint.textContent = `✅ "${app.fullName}" doğrulandı`;
+      } else {
+        window.appState.selectedValidSpecies = "";
+        preview.textContent = "?";
+        preview.style.background = "#9ca3af";
+        typeInputEl.classList.remove("border-green-500");
+        if (val.trim().length > 0) {
+          typeInputEl.classList.add("border-red-400");
+          hint.className = "text-[11px] font-bold text-amber-700 -mt-2";
+          hint.textContent = "👇 Alttaki listeden doğru meyve veya ağaca dokunarak seçin";
+        } else {
+          typeInputEl.classList.remove("border-red-400");
+          hint.className = "text-[11px] font-semibold text-stone-500 -mt-2";
+          hint.textContent = "Harf yazdıkça alttan çıkan doğru meyve/ağaç adına dokunun.";
+        }
+      }
+      window.updateSubmitButtonState();
+      window.renderTypeDropdown(val);
+    });
+
+    typeInputEl.addEventListener("focus", (e) => {
+      if (e.target.value.trim()) window.renderTypeDropdown(e.target.value);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#treeTypeInput") && !e.target.closest("#typeAutocompleteDropdown")) {
+        document.getElementById("typeAutocompleteDropdown").classList.add("hidden");
+      }
+      if (!e.target.closest("#searchInput") && !e.target.closest("#mapSearchSuggestionsBox")) {
+        document.getElementById("mapSearchSuggestionsBox").classList.add("hidden");
+      }
+    });
+
+    window.selectSpeciesInMapSearch = function(speciesName) {
+      const searchInput = document.getElementById("searchInput");
+      searchInput.value = speciesName;
+      document.getElementById("mapSearchSuggestionsBox").classList.add("hidden");
+      window.syncFilterUI();
+      if (window.renderMarkers) window.renderMarkers();
+    };
+
+    window.renderMapSearchDropdown = function(queryStr) {
+      const box = document.getElementById("mapSearchSuggestionsBox");
+      const normQ = window.normalizeTR(queryStr);
+      if (!normQ) {
+        box.classList.add("hidden");
+        return;
+      }
+      const startsWith = window.VERIFIED_SPECIES_LIST.filter(s => window.normalizeTR(s).startsWith(normQ));
+      const contains = window.VERIFIED_SPECIES_LIST.filter(s => !window.normalizeTR(s).startsWith(normQ) && window.normalizeTR(s).includes(normQ));
+      const matches = [...startsWith, ...contains].slice(0, 6);
+
+      if (matches.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      box.innerHTML = matches.map(species => {
+        const app = window.getTreePinAppearance(species);
+        const countOnMap = (window.appState.allTrees || []).filter(t => window.normalizeTR(t.type) === window.normalizeTR(species)).length;
+        return `
+          <button type="button" onmousedown="window.selectSpeciesInMapSearch('${species}')" onclick="window.selectSpeciesInMapSearch('${species}')" class="w-full px-3.5 py-2 flex items-center justify-between hover:bg-green-50 text-left cursor-pointer">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center rounded-full text-white font-extrabold text-[10px] px-2 h-6" style="background:${app.color}">${app.label}</span>
+              <span class="font-bold text-stone-900 text-xs">${species}</span>
+            </div>
+            <span class="text-[10px] font-semibold text-stone-500">${countOnMap} kayıt</span>
+          </button>
+        `;
+      }).join("");
+      box.classList.remove("hidden");
+    };
+
+    window.PRESET_AVATARS = (function() {
+      const makeModernAvatar = ({ bg, shirt, skin, hair, style, glasses, blush }) => {
+        let hairBack = "", hairFront = "", beard = "";
+        if (style === "wavy_long") {
+          hairBack = `<path d="M18 46 C14 72, 22 92, 34 92 L66 92 C78 92, 86 72, 82 46 Z" fill="${hair}"/>`;
+          hairFront = `<path d="M24 44 C24 20, 76 20, 76 44 C70 30, 56 28, 46 34 C36 30, 28 34, 24 44 Z" fill="${hair}"/>`;
+        } else if (style === "bun") {
+          hairBack = `<circle cx="50" cy="17" r="11" fill="${hair}"/>`;
+          hairFront = `<path d="M25 44 C25 22, 75 22, 75 44 C66 30, 34 30, 25 44 Z" fill="${hair}"/>`;
+        } else if (style === "bob") {
+          hairBack = `<path d="M20 44 C18 66, 26 76, 35 76 L65 76 C74 76, 82 66, 80 44 Z" fill="${hair}"/>`;
+          hairFront = `<path d="M23 44 C23 19, 77 19, 77 44 C64 33, 36 33, 23 44 Z" fill="${hair}"/>`;
+        } else if (style === "ponytail") {
+          hairBack = `<path d="M68 28 C84 30, 88 54, 78 68 C72 60, 70 46, 66 38 Z" fill="${hair}"/>`;
+          hairFront = `<path d="M25 44 C25 21, 75 21, 75 44 C64 29, 36 29, 25 44 Z" fill="${hair}"/>`;
+        } else if (style === "curly_woman") {
+          hairBack = `<circle cx="26" cy="36" r="10" fill="${hair}"/><circle cx="74" cy="36" r="10" fill="${hair}"/><circle cx="24" cy="52" r="10" fill="${hair}"/><circle cx="76" cy="52" r="10" fill="${hair}"/><circle cx="34" cy="24" r="10" fill="${hair}"/><circle cx="66" cy="24" r="10" fill="${hair}"/>`;
+          hairFront = `<path d="M26 42 C28 22, 72 22, 74 42 C62 31, 38 31, 26 42 Z" fill="${hair}"/>`;
+        } else if (style === "modern_quiff") {
+          hairFront = `<path d="M26 43 C24 22, 42 14, 62 18 C74 20, 76 32, 74 43 C66 30, 36 30, 26 43 Z" fill="${hair}"/>`;
+        } else if (style === "casual_short") {
+          hairFront = `<path d="M26 43 C26 20, 74 20, 74 43 C65 31, 35 31, 26 43 Z" fill="${hair}"/>`;
+        } else if (style === "sporty_fade") {
+          hairFront = `<path d="M27 42 C27 19, 73 19, 73 42 C62 28, 38 28, 27 42 Z" fill="${hair}"/>`;
+          beard = `<path d="M35 58 Q50 69 65 58 Q63 65 50 66 Q37 65 35 58 Z" fill="${hair}" opacity="0.55"/>`;
+        } else if (style === "curly_man") {
+          hairFront = `<path d="M25 42 C22 26, 36 16, 50 18 C64 16, 78 26, 75 42 C65 30, 35 30, 25 42 Z" fill="${hair}"/>`;
+        } else if (style === "side_part") {
+          hairFront = `<path d="M26 43 C26 21, 58 17, 74 30 L74 43 C62 31, 36 31, 26 43 Z" fill="${hair}"/>`;
+        }
+
+        const blushMarkup = blush
+          ? `<ellipse cx="35" cy="53" rx="4" ry="2.2" fill="#fb7185" opacity="0.45"/><ellipse cx="65" cy="53" rx="4" ry="2.2" fill="#fb7185" opacity="0.45"/>`
+          : "";
+
+        const glassesMarkup = glasses === "sun"
+          ? `<rect x="32" y="42" width="15" height="10" rx="3" fill="#1e293b"/><rect x="53" y="42" width="15" height="10" rx="3" fill="#1e293b"/><line x1="47" y1="46" x2="53" y2="46" stroke="#1e293b" stroke-width="2.5"/>`
+          : (glasses === "round"
+            ? `<circle cx="40" cy="47" r="6.5" fill="rgba(255,255,255,0.25)" stroke="#334155" stroke-width="2"/><circle cx="60" cy="47" r="6.5" fill="rgba(255,255,255,0.25)" stroke="#334155" stroke-width="2"/><line x1="46.5" y1="47" x2="53.5" y2="47" stroke="#334155" stroke-width="2"/>`
+            : "");
+
+        const eyesMarkup = glasses === "sun" ? "" : `
+          <circle cx="40" cy="47" r="2.8" fill="#1e293b"/>
+          <circle cx="60" cy="47" r="2.8" fill="#1e293b"/>
+          <circle cx="41" cy="46" r="0.9" fill="#ffffff"/>
+          <circle cx="61" cy="46" r="0.9" fill="#ffffff"/>
+          <path d="M35 41 Q40 39 45 41" fill="none" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M55 41 Q60 39 65 41" fill="none" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>
+        `;
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <rect width="100" height="100" fill="${bg}"/>
+          ${hairBack}
+          <rect x="44" y="64" width="12" height="14" rx="5" fill="${skin}"/>
+          <path d="M22 98 C24 76, 36 74, 50 74 C64 74, 76 76, 78 98 Z" fill="${shirt}"/>
+          <circle cx="50" cy="48" r="21" fill="${skin}"/>
+          ${hairFront}
+          ${blushMarkup}
+          ${eyesMarkup}
+          ${glassesMarkup}
+          ${beard}
+          <path d="M43 56 Q50 63 57 56" fill="none" stroke="#be123c" stroke-width="2.3" stroke-linecap="round"/>
+        </svg>`;
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      };
+
+      return [
+        makeModernAvatar({ bg: "#fef3c7", shirt: "#10b981", skin: "#fde0c8", hair: "#7c2d12", style: "wavy_long", glasses: "", blush: true }),
+        makeModernAvatar({ bg: "#fce7f3", shirt: "#0ea5e9", skin: "#fbd3b6", hair: "#1e1b18", style: "bun", glasses: "round", blush: true }),
+        makeModernAvatar({ bg: "#dcfce7", shirt: "#f59e0b", skin: "#f7c6a3", hair: "#b45309", style: "bob", glasses: "", blush: true }),
+        makeModernAvatar({ bg: "#e0e7ff", shirt: "#ec4899", skin: "#fde0c8", hair: "#431407", style: "ponytail", glasses: "sun", blush: true }),
+        makeModernAvatar({ bg: "#ffedd5", shirt: "#16a34a", skin: "#eab696", hair: "#292524", style: "curly_woman", glasses: "", blush: true }),
+        makeModernAvatar({ bg: "#dbeafe", shirt: "#16a34a", skin: "#fbd3b6", hair: "#292524", style: "modern_quiff", glasses: "", blush: false }),
+        makeModernAvatar({ bg: "#dcfce7", shirt: "#2563eb", skin: "#f5c29b", hair: "#78350f", style: "casual_short", glasses: "round", blush: false }),
+        makeModernAvatar({ bg: "#fef3c7", shirt: "#0d9488", skin: "#eab696", hair: "#1e1b18", style: "sporty_fade", glasses: "sun", blush: false }),
+        makeModernAvatar({ bg: "#f3e8ff", shirt: "#ea580c", skin: "#fbd3b6", hair: "#451a03", style: "curly_man", glasses: "", blush: false }),
+        makeModernAvatar({ bg: "#e0f2fe", shirt: "#15803d", skin: "#f7c6a3", hair: "#334155", style: "side_part", glasses: "", blush: false })
+      ];
+    })();
+
+    window.syncFilterUI = function() {
+      const searchVal = document.getElementById("searchInput").value.trim();
+      const isRipe = window.appState.onlyFreshRipe;
+      const toggleBtn = document.getElementById("toggleSearchBtn");
+      const banner = document.getElementById("activeFilterBanner");
+      const label = document.getElementById("activeFilterLabel");
+
+      if (searchVal.length > 0) {
+        toggleBtn.className = "bg-amber-400 text-amber-950 shadow-lg rounded-2xl w-10 h-10 border border-amber-500 flex items-center justify-center active:scale-95 cursor-pointer shrink-0";
+      } else {
+        toggleBtn.className = "bg-white text-green-700 shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center active:scale-95 cursor-pointer shrink-0";
+      }
+
+      const parts = [];
+      if (searchVal) parts.push(`"${searchVal}"`);
+      if (isRipe) parts.push("🟢 Olgunlar");
+
+      if (parts.length > 0) {
+        label.textContent = `Filtre: ${parts.join(" + ")}`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    };
+
+    window.setSearchBarOpen = function(isOpen) {
+      window.appState.searchOpen = isOpen;
+      const box = document.getElementById("searchBarBox");
+      const input = document.getElementById("searchInput");
+
+      if (isOpen) {
+        box.classList.remove("hidden");
+        input.focus();
+      } else {
+        box.classList.add("hidden");
+        document.getElementById("mapSearchSuggestionsBox").classList.add("hidden");
+      }
+      window.syncFilterUI();
+    };
+
+    document.getElementById("toggleSearchBtn").addEventListener("click", () => {
+      window.setSearchBarOpen(!window.appState.searchOpen);
+    });
+
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      window.setSearchBarOpen(false);
+      if (window.renderMarkers) window.renderMarkers();
+    });
+
+    document.getElementById("resetAllFiltersBtn").addEventListener("click", () => {
+      document.getElementById("searchInput").value = "";
+      window.appState.onlyFreshRipe = false;
+      const ripeBtn = document.getElementById("onlyRipeFilterBtn");
+      ripeBtn.className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
+      window.setSearchBarOpen(false);
+      if (window.renderMarkers) window.renderMarkers();
+    });
+
+    window.getRipenessStatus = function(tree) {
+      const ripe = tree.ripeness || "Olgun";
+      const updatedTs = tree.ripenessUpdatedAt || tree.createdAt || 0;
+      const daysPassed = Math.floor((Date.now() - updatedTs) / 86400000);
+      if (ripe === "Olgun") {
+        if (daysPassed <= 15) {
+          const dayText = daysPassed === 0 ? "Bugün doğrulandı" : `${daysPassed} gün önce doğrulandı`;
+          return {
+            isFreshRipe: true,
+            badgeText: "🟢 Şu An Olgun",
+            badgeClass: "bg-emerald-100 text-emerald-800",
+            hintText: `✅ Güncel kayıt (${dayText} · ${15 - daysPassed} gün daha aktif)`
+          };
+        } else {
+          return {
+            isFreshRipe: false,
+            badgeText: "⚪ Süresi Doldu",
+            badgeClass: "bg-stone-200 text-stone-700",
+            hintText: `⏳ Son olgunluk kaydı ${daysPassed} gün önceydi (15 günlük süre doldu). Yanındaysan durumu güncelle!`
+          };
+        }
+      } else if (ripe === "Ham") {
+        return {
+          isFreshRipe: false,
+          badgeText: "🟡 Henüz Ham",
+          badgeClass: "bg-amber-100 text-amber-900",
+          hintText: daysPassed === 0 ? "Bugün ham olarak işaretlendi." : `${daysPassed} gün önce ham olarak işaretlendi.`
+        };
+      } else {
+        return {
+          isFreshRipe: false,
+          badgeText: "⚪ Mevsimi Geçti",
+          badgeClass: "bg-stone-100 text-stone-700",
+          hintText: daysPassed === 0 ? "Bugün mevsimi geçti olarak işaretlendi." : `${daysPassed} gün önce mevsimi geçti olarak işaretlendi.`
+        };
+      }
+    };
+
+    window.isAdmin = function() {
+      return window.appState.currentUser &&
+             window.appState.currentUser.email &&
+             window.appState.currentUser.email.toLowerCase() === window.ADMIN_EMAIL.toLowerCase();
+    };
+
+    window.isCurrentUserBanned = function() {
+      if (!window.appState.currentUser || window.isAdmin()) return false;
+      const profile = window.appState.allUsers[window.appState.currentUser.uid];
+      return profile && profile.banned === true;
+    };
+
+    window.formatDateTR = function(ts) {
+      if (!ts) return "Tarih belirtilmemiş";
+      try {
+        return new Date(ts).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+      } catch (e) {
+        return "Tarih belirtilmemiş";
+      }
+    };
+
+    window.formatDistanceText = function(meters) {
+      if (meters < 1000) return `${Math.round(meters)} m`;
+      return `${(meters / 1000).toFixed(1)} km`;
+    };
+
+    window.containsBadContent = function(text) {
+      const lower = text.toLowerCase();
+      const banned = ["amk", "aq", "sik", "yarrak", "orospu", "piç", "göt", "meme", "porno", "seks", "escort", "bahis", "kumar", "http://", "https://", "www.", ".com", "05"];
+      return banned.some(w => lower.includes(w));
+    };
+
+    window.getDistanceMeters = function(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+      const dp = (lat2 - lat1) * Math.PI / 180, dl = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dp/2)*Math.sin(dp/2) + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    };
+
+    window.calculateRank = function(points) {
+      const level = Math.floor(points / 50);
+      const nextMin = (level + 1) * 50;
+      const currentMin = level * 50;
+      const baseRanks = [
+        { name: "Tohum", emoji: "🌱" },
+        { name: "Fidan", emoji: "🌿" },
+        { name: "Doğa Kaşifi", emoji: "🧭" },
+        { name: "Usta Toplayıcı", emoji: "🌳" }
+      ];
+      let current, next;
+      if (level < baseRanks.length) {
+        current = { name: baseRanks[level].name, emoji: baseRanks[level].emoji, min: currentMin, level };
+      } else {
+        const tier = level - baseRanks.length + 1;
+        current = { name: `Orman Koruyucusu${tier > 1 ? ' ' + tier : ''}`, emoji: "👑", min: currentMin, level };
+      }
+      if (level + 1 < baseRanks.length) {
+        next = { name: baseRanks[level + 1].name, min: nextMin };
+      } else {
+        const nextTier = (level + 1) - baseRanks.length + 1;
+        next = { name: `Orman Koruyucusu${nextTier > 1 ? ' ' + nextTier : ''}`, min: nextMin };
+      }
+      return { current, next };
+    };
+
+    window.triggerCelebration = function(tag, title, desc, emoji) {
+      document.getElementById("celebTag").textContent = tag;
+      document.getElementById("celebTitle").textContent = title;
+      document.getElementById("celebDesc").textContent = desc;
+      document.getElementById("celebBadgeEmoji").textContent = emoji || "🎉";
+      document.getElementById("celebrationModal").classList.remove("hidden");
+      if (window.confetti) {
+        confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
+      }
+    };
+
+    window.showToast = function(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 4500);
+    };
+
+    window.map = L.map("map", { zoomControl: false }).setView(window.appState.userLocation, 14);
+    const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(window.map);
+    osmLayer.on("tileerror", () => {
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }).addTo(window.map);
+    });
+    setTimeout(() => window.map.invalidateSize(), 300);
+
+    window.markersLayer = L.markerClusterGroup({
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+      zoomToBoundsOnClick: true,
+      maxClusterRadius: 35,
+      spiderfyDistanceMultiplier: 1.6
+    });
+    window.map.addLayer(window.markersLayer);
+
+    window.userGpsMarker = null;
+    window.locateUser = function() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          window.appState.userLocation = [pos.coords.latitude, pos.coords.longitude];
+          window.appState.hasRealGPS = true;
+          window.map.setView(window.appState.userLocation, 16);
+          if (window.userGpsMarker) window.map.removeLayer(window.userGpsMarker);
+          window.userGpsMarker = L.marker(window.appState.userLocation, {
+            interactive: false,
+            zIndexOffset: -500,
+            icon: L.divIcon({
+              html: `<div class="relative flex items-center justify-center"><div class="gps-pulse absolute"></div><div class="w-4 h-4 rounded-full bg-blue-600 border-2 border-white shadow"></div></div>`,
+              className: "", iconSize: [24, 24], iconAnchor: [12, 12]
+            })
+          }).addTo(window.map);
+        }, () => window.showToast("Canlı konum için telefonunun GPS iznini açmalısın."));
+      }
+    };
+    window.locateUser();
+
+    if (window.mobilenet) mobilenet.load().then(m => { window.appState.mobileNetModel = m; }).catch(() => {});
+    if (window.cocoSsd) cocoSsd.load().then(m => { window.appState.cocoModel = m; }).catch(() => {});
+
+    // 2 Aşamalı Akıllı Görsel Ayıklama:
+    // Masa, sandalye, koltuk, TV, insan gibi ev içi nesneleri yakalar; uzaktan gövdeli ağaçları kabul eder.
+    window.verifyStrictTreeImage = async function(imgElement) {
+      if (window.appState.cocoModel) {
+        try {
+          const objects = await window.appState.cocoModel.detect(imgElement);
+          const forbiddenIndoor = [
+            "person", "chair", "couch", "bed", "dining table", "tv", "laptop",
+            "cell phone", "toilet", "sink", "refrigerator", "keyboard", "mouse",
+            "microwave", "oven", "toaster", "book", "clock", "vase", "cup", "bottle", "bowl"
+          ];
+          const foundBad = objects.find(o => forbiddenIndoor.includes(o.class) && o.score > 0.38);
+          if (foundBad) {
+            return {
+              ok: false,
+              reason: foundBad.class === "person"
+                ? "❌ Karede insan tespit edildi! İnsan olmadan sadece ağacı çekin."
+                : "❌ Ev içi eşya (masa, sandalye, ekran vb.) tespit edildi! Sadece dışarıda ağacın fotoğrafını çekin."
+            };
+          }
+        } catch (e) {}
+      }
+
+      if (window.appState.mobileNetModel) {
+        try {
+          const preds = await window.appState.mobileNetModel.classify(imgElement, 5);
+          const labels = preds.map(p => p.className.toLowerCase()).join(", ");
+          const validOutdoorAndTreeKeywords = [
+            "tree", "trunk", "bark", "log", "stump", "timber", "wood", "forest", "woodland",
+            "park", "garden", "grove", "orchard", "bush", "shrub", "hedge", "foliage",
+            "branch", "twig", "leaf", "plant", "flower", "blossom", "bud", "petal",
+            "fruit", "berry", "fig", "pomegranate", "apple", "pear", "cherry", "plum",
+            "lemon", "orange", "olive", "walnut", "chestnut", "acorn", "nut", "mulberry",
+            "pine", "oak", "maple", "willow", "palm", "cypress", "birch", "cedar",
+            "grass", "lawn", "meadow", "valley", "hillside", "cliff", "ivy", "vine",
+            "moss", "fern", "bamboo", "vineyard", "crop", "harvest", "soil", "earth", "path", "trail"
+          ];
+          const hasNature = validOutdoorAndTreeKeywords.some(k => labels.includes(k));
+          if (!hasNature) {
+            return {
+              ok: false,
+              reason: "❌ Fotoğrafta ağaç gövdesi, dal, yaprak veya doğa dokusu algılanamadı. Lütfen ağacı net kadrajlayıp tekrar çekin."
+            };
+          }
+        } catch (e) {}
+      }
+
+      return { ok: true };
+    };
+
+    window.renderDraftPhotos = function() {
+      const grid = document.getElementById("addedPhotosGrid");
+      const badge = document.getElementById("photoCountBadge");
+      const addLabel = document.getElementById("addPhotoBoxLabel");
+
+      badge.textContent = `${window.appState.draftPhotos.length} / 3`;
+      addLabel.classList.toggle("hidden", window.appState.draftPhotos.length >= 3);
+      window.updateSubmitButtonState();
+
+      grid.innerHTML = window.appState.draftPhotos.map((src, idx) => `
+        <div class="relative h-24 rounded-xl overflow-hidden border border-green-300 bg-stone-100">
+          <img src="${src}" class="w-full h-full object-cover" />
+          <button type="button" onclick="window.removeDraftPhoto(${idx})" class="absolute top-1 right-1 bg-red-600 text-white w-5 h-5 rounded-full text-[10px] flex items-center justify-center shadow">✕</button>
+          <span class="absolute bottom-1 left-1 bg-black/60 text-white text-[9px] px-1.5 rounded">${idx + 1}. Kare</span>
+        </div>
+      `).join("");
+    };
+
+    window.removeDraftPhoto = function(idx) {
+      window.appState.draftPhotos.splice(idx, 1);
+      window.renderDraftPhotos();
+    };
+
+    document.getElementById("treePhotoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file || window.appState.draftPhotos.length >= 3) return;
+
+      const statusEl = document.getElementById("aiCheckStatus");
+      statusEl.classList.remove("hidden", "text-red-600", "text-green-700");
+
+      const ageMs = Date.now() - (file.lastModified || Date.now());
+      if (ageMs > 120000 && !window.isAdmin()) {
+        statusEl.classList.add("text-red-600");
+        statusEl.textContent = "❌ Eski veya galeriden seçilmiş dosya reddedildi! Lütfen o an kameranızla canlı fotoğraf çekin.";
+        return;
+      }
+
+      statusEl.classList.add("text-amber-600");
+      statusEl.textContent = "🔍 Yapay zeka ağaç gövdesi / doğa kontrolü yapıyor...";
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const check = await window.verifyStrictTreeImage(img);
+          if (!check.ok) {
+            statusEl.classList.replace("text-amber-600", "text-red-600");
+            statusEl.textContent = check.reason;
+            return;
+          }
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 550 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          window.appState.draftPhotos.push(canvas.toDataURL("image/jpeg", 0.65));
+          window.renderDraftPhotos();
+          statusEl.classList.replace("text-amber-600", "text-green-700");
+          statusEl.textContent = `✅ ${window.appState.draftPhotos.length}. canlı kare doğrulandı!`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("locateBtn").addEventListener("click", window.locateUser);
+    document.getElementById("profileBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("hidden"));
+    document.getElementById("closeAuthModalBtn").addEventListener("click", () => document.getElementById("authModal").classList.add("hidden"));
+    document.getElementById("openEditProfileBtn").addEventListener("click", () => document.getElementById("editProfileModal").classList.remove("hidden"));
+    document.getElementById("closeEditProfileBtn").addEventListener("click", () => document.getElementById("editProfileModal").classList.add("hidden"));
+    document.getElementById("closeAddModalBtn").addEventListener("click", () => document.getElementById("addModal").classList.add("hidden"));
+    document.getElementById("closePublicUserBtn").addEventListener("click", () => document.getElementById("publicUserModal").classList.add("hidden"));
+    document.getElementById("closeCelebBtn").addEventListener("click", () => document.getElementById("celebrationModal").classList.add("hidden"));
+    document.getElementById("notifBtn").addEventListener("click", () => document.getElementById("notifModal").classList.remove("hidden"));
+    document.getElementById("closeNotifBtn").addEventListener("click", () => document.getElementById("notifModal").classList.add("hidden"));
+    document.getElementById("favoritesBtn").addEventListener("click", () => {
+      if (window.renderFavoritesModal) window.renderFavoritesModal();
+      document.getElementById("favoritesModal").classList.remove("hidden");
+    });
+    document.getElementById("closeFavModalBtn").addEventListener("click", () => document.getElementById("favoritesModal").classList.add("hidden"));
+    document.getElementById("leaderboardBtn").addEventListener("click", () => {
+      if (window.renderLeaderboardModal) window.renderLeaderboardModal();
+      document.getElementById("leaderboardModal").classList.remove("hidden");
+    });
+    document.getElementById("closeLeaderboardBtn").addEventListener("click", () => document.getElementById("leaderboardModal").classList.add("hidden"));
+    document.getElementById("closeDetailBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.add("hidden");
+      window.appState.selectedTreeId = null;
+      window.appState.highlightedCommentIdx = null;
+    });
+
+    document.getElementById("onlyRipeFilterBtn").addEventListener("click", () => {
+      window.appState.onlyFreshRipe = !window.appState.onlyFreshRipe;
+      const btn = document.getElementById("onlyRipeFilterBtn");
+      if (window.appState.onlyFreshRipe) {
+        btn.className = "bg-emerald-600 text-white border border-emerald-700 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
+      } else {
+        btn.className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
+      }
+      window.syncFilterUI();
+      if (window.renderMarkers) window.renderMarkers();
+    });
+
+    document.getElementById("openAddModalBtn").addEventListener("click", () => {
+      if (!window.appState.currentUser) {
+        window.showToast("Ağaç eklemek için önce giriş yapmalısın!");
+        document.getElementById("authModal").classList.remove("hidden");
+        return;
+      }
+      if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+      if (!window.appState.hasRealGPS && !window.isAdmin()) {
+        window.locateUser();
+        return window.showToast("Canlı ağaç eklemek için telefonunun GPS konum iznini açmalısın!");
+      }
+      window.appState.selectedCoords = window.appState.userLocation;
+      document.getElementById("selectedCoordsText").textContent = "Canlı GPS Konumun";
+      document.getElementById("addModal").classList.remove("hidden");
+    });
+
+    document.getElementById("pickMapCenterBtn").addEventListener("click", () => {
+      const c = window.map.getCenter();
+      const dist = window.getDistanceMeters(window.appState.userLocation[0], window.appState.userLocation[1], c.lat, c.lng);
+      if (dist > 150 && !window.isAdmin()) {
+        return window.showToast(`Seçtiğin nokta konumundan ${Math.round(dist)}m uzakta. Sadece en fazla 150m yakınına ince ayar yapabilirsin!`);
+      }
+      window.appState.selectedCoords = [c.lat, c.lng];
+      document.getElementById("selectedCoordsText").textContent = `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)} (${Math.round(dist)}m)`;
+      window.showToast("Konum ince ayarı güncellendi.");
+    });
+
+    document.getElementById("btnLogin").addEventListener("click", () => { window.appState.authMode = "login"; });
+    document.getElementById("btnRegister").addEventListener("click", () => { window.appState.authMode = "register"; });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      window.syncFilterUI();
+      window.renderMapSearchDropdown(e.target.value);
+      if (window.renderMarkers) window.renderMarkers();
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove, onSnapshot, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD6-qrs97opQr4mIGpYpJbym0GH8wfT0u4",
+      authDomain: "planning-with-ai-78264.firebaseapp.com",
+      projectId: "planning-with-ai-78264",
+      storageBucket: "planning-with-ai-78264.firebasestorage.app",
+      messagingSenderId: "904197827686",
+      appId: "1:904197827686:web:cd70f221f318627b0bd1a7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const presetGrid = document.getElementById("presetAvatarsGrid");
+    presetGrid.innerHTML = window.PRESET_AVATARS.map((uri, idx) => `
+      <button type="button" data-avatar-idx="${idx}" class="preset-avatar-btn rounded-full overflow-hidden border-2 border-stone-200 hover:border-green-600 hover:scale-105 transition aspect-square cursor-pointer bg-white shadow-sm">
+        <img src="${uri}" class="w-full h-full object-cover" />
+      </button>
+    `).join("");
+
+    document.querySelectorAll(".preset-avatar-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!window.appState.currentUser) return;
+        const uri = window.PRESET_AVATARS[Number(btn.dataset.avatarIdx)];
+        await setDoc(doc(db, "users", window.appState.currentUser.uid), {
+          email: window.appState.currentUser.email,
+          name: window.appState.currentUser.displayName || window.appState.currentUser.email.split("@")[0],
+          avatar: uri,
+          avatarReportedBy: []
+        }, { merge: true });
+        window.showToast("Yeni karakter avatarın uygulandı! ✨");
+      });
+    });
+
+    window.sendNotification = async function(toUserId, treeId, treeType, actionType, textSnippet) {
+      if (!window.appState.currentUser || !toUserId || toUserId === window.appState.currentUser.uid) return;
+      const actorName = window.appState.currentUser.displayName || window.appState.currentUser.email.split("@")[0];
+      try {
+        await addDoc(collection(db, "notifications"), {
+          toUserId,
+          fromUserName: actorName,
+          treeId,
+          treeType,
+          actionType,
+          textSnippet: textSnippet || "",
+          read: false,
+          createdAt: Date.now()
+        });
+      } catch (e) {}
+    };
+
+    let unsubNotifs = null;
+    window.listenUserNotifications = function(uid) {
+      if (unsubNotifs) unsubNotifs();
+      const q = query(collection(db, "notifications"), where("toUserId", "==", uid));
+      unsubNotifs = onSnapshot(q, snap => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
+        window.appState.notifications = list;
+        const unread = list.filter(n => !n.read).length;
+        const badge = document.getElementById("notifBadgeCount");
+        badge.textContent = unread;
+        badge.classList.toggle("hidden", unread === 0);
+
+        const container = document.getElementById("notifListContainer");
+        container.innerHTML = list.length === 0
+          ? `<p class="text-xs text-stone-400 text-center py-6">Henüz bildirimin yok. Ağaç paylaştıkça beğeniler ve yorumlar burada görünecek.</p>`
+          : list.map(n => `
+              <div onclick="window.openNotifTarget('${n.id}', '${n.treeId}')" class="p-3 rounded-2xl border ${n.read ? 'bg-stone-50 border-stone-200' : 'bg-green-50 border-green-300'} cursor-pointer text-xs flex items-start gap-2.5">
+                <span class="text-base">${n.actionType === 'like' ? '❤️' : '💬'}</span>
+                <div class="flex-1">
+                  <div class="text-stone-900">
+                    <b>${n.fromUserName}</b> senin <b>${n.treeType}</b> paylaşımını ${n.actionType === 'like' ? 'beğendi.' : 'yorumladı:'}
+                  </div>
+                  ${n.textSnippet ? `<div class="text-stone-600 italic mt-0.5">"${n.textSnippet}"</div>` : ""}
+                </div>
+                ${!n.read ? `<span class="w-2 h-2 rounded-full bg-green-600 mt-1.5"></span>` : ""}
+              </div>
+            `).join("");
+      });
+    };
+
+    window.openNotifTarget = async function(notifId, treeId) {
+      try { await updateDoc(doc(db, "notifications", notifId), { read: true }); } catch (e) {}
+      document.getElementById("notifModal").classList.add("hidden");
+      const tree = window.appState.allTrees.find(t => t.id === treeId);
+      if (tree) {
+        window.map.setView([tree.lat, tree.lng], 18);
+        openTreeDetail(treeId);
+      } else {
+        window.showToast("Bu paylaşım artık mevcut değil.");
+      }
+    };
+
+    document.getElementById("markAllReadBtn").addEventListener("click", async () => {
+      for (const n of window.appState.notifications.filter(x => !x.read)) {
+        try { await updateDoc(doc(db, "notifications", n.id), { read: true }); } catch (e) {}
+      }
+    });
+
+    onSnapshot(collection(db, "users"), snap => {
+      const mapUsers = {};
+      snap.docs.forEach(d => { mapUsers[d.id] = { uid: d.id, ...d.data() }; });
+      window.appState.allUsers = mapUsers;
+      window.updateProfileAndRanks();
+    });
+
+    window.renderFavoritesModal = function() {
+      const user = window.appState.currentUser;
+      const container = document.getElementById("favListContainer");
+      const multiBtn = document.getElementById("multiRouteBtn");
+      if (!user) return;
+
+      const favTrees = (window.appState.allTrees || []).filter(t => (t.savedBy || []).includes(user.uid));
+
+      const badge = document.getElementById("favBadgeCount");
+      badge.textContent = favTrees.length;
+      badge.classList.toggle("hidden", favTrees.length === 0);
+
+      const favTopBtn = document.getElementById("favoritesBtn");
+      favTopBtn.classList.toggle("text-amber-500", favTrees.length > 0);
+      favTopBtn.classList.toggle("text-green-700", favTrees.length === 0);
+
+      if (favTrees.length === 0) {
+        container.innerHTML = `<p class="text-xs text-stone-400 text-center py-8">Henüz kaydettiğin bir ağaç yok. Haritadan beğendiğin ağaçların detay kartındaki <b>Kaydet</b> butonuna basarak rotanı oluşturabilirsin.</p>`;
+        multiBtn.classList.add("hidden");
+        return;
+      }
+
+      container.innerHTML = favTrees.map(t => {
+        const firstPhoto = (t.photos && t.photos[0]) || t.photo;
+        const ripeInfo = window.getRipenessStatus(t);
+        const distMeters = window.getDistanceMeters(window.appState.userLocation[0], window.appState.userLocation[1], t.lat, t.lng);
+        const singleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lng}`;
+        return `
+          <div class="bg-stone-50 border border-stone-200 rounded-2xl p-2.5 flex items-center gap-2.5">
+            <img src="${firstPhoto}" onclick="document.getElementById('favoritesModal').classList.add('hidden'); window.map.setView([${t.lat}, ${t.lng}], 17); openTreeDetail('${t.id}')" class="w-14 h-14 rounded-xl object-cover bg-stone-200 shrink-0 cursor-pointer" />
+            <div class="flex-1 min-w-0">
+              <div class="font-extrabold text-stone-900 text-xs truncate">${t.type} Ağacı</div>
+              <div class="text-[10px] text-stone-500 mt-0.5">${ripeInfo.badgeText} · 📍 ${window.formatDistanceText(distMeters)}</div>
+              <div class="flex items-center gap-2 mt-1.5">
+                <a href="${singleMapsUrl}" target="_blank" class="bg-stone-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
+                  <i class="fa-solid fa-diamond-turn-right"></i> Yol Tarifi Al
+                </a>
+                <button type="button" onclick="window.removeFromSavedList('${t.id}')" class="text-red-600 text-[10px] font-bold underline cursor-pointer">Listeden Çıkar</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (favTrees.length >= 2) {
+        const limited = favTrees.slice(0, 9);
+        const dest = limited[limited.length - 1];
+        const waypoints = limited.slice(0, -1).map(w => `${w.lat},${w.lng}`).join("|");
+        multiBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${dest.lat},${dest.lng}&waypoints=${encodeURIComponent(waypoints)}`;
+        multiBtn.classList.remove("hidden");
+      } else {
+        multiBtn.classList.add("hidden");
+      }
+    };
+
+    window.removeFromSavedList = async function(treeId) {
+      if (!window.appState.currentUser) return;
+      await updateDoc(doc(db, "trees", treeId), { savedBy: arrayRemove(window.appState.currentUser.uid) });
+      window.showToast("Favorilerden çıkarıldı.");
+    };
+
+    window.renderLeaderboardModal = function() {
+      const container = document.getElementById("leaderboardListContainer");
+      const userIds = new Set(Object.keys(window.appState.allUsers || {}));
+      (window.appState.allTrees || []).forEach(t => { if (t.userId) userIds.add(t.userId); });
+
+      const ranked = Array.from(userIds).map(uid => {
+        const uDoc = window.appState.allUsers[uid] || {};
+        if (uDoc.banned) return null;
+        const stats = window.getUserStatsAndRank(uid);
+        const sampleTree = (window.appState.allTrees || []).find(t => t.userId === uid);
+        const name = uDoc.name || (sampleTree && sampleTree.userName) || "Doğa Sever";
+        return { uid, name, avatar: uDoc.avatar || "", ...stats };
+      }).filter(x => x && x.points > 0).sort((a, b) => b.points - a.points).slice(0, 10);
+
+      if (ranked.length === 0) {
+        container.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">Henüz puan sıralaması oluşmadı.</p>`;
+        return;
+      }
+
+      container.innerHTML = ranked.map((u, idx) => {
+        const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
+        const avHtml = u.avatar
+          ? `<img src="${u.avatar}" class="w-9 h-9 rounded-full object-cover border border-green-600 shrink-0" />`
+          : `<div class="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center text-base shrink-0">${u.current.emoji}</div>`;
+        return `
+          <div onclick="document.getElementById('leaderboardModal').classList.add('hidden'); window.openPublicUserProfile('${u.uid}')" class="flex items-center gap-2.5 p-2.5 rounded-2xl border ${idx < 3 ? 'bg-amber-50/70 border-amber-200' : 'bg-stone-50 border-stone-200'} cursor-pointer">
+            <span class="w-6 text-center font-black text-sm text-stone-700">${medal}</span>
+            ${avHtml}
+            <div class="flex-1 min-w-0">
+              <div class="font-extrabold text-stone-900 text-xs truncate">${u.name}</div>
+              <div class="text-[10px] text-green-700 font-bold">${u.current.name} · ${u.myTrees} Ağaç</div>
+            </div>
+            <span class="bg-green-700 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-xl">${u.points} P</span>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.getUserStatsAndRank = function(uid) {
+      const trees = window.appState.allTrees || [];
+      const myTrees = trees.filter(t => t.userId === uid).length;
+      const myVerifies = trees.filter(t => t.userId !== uid && (t.verifiedBy || []).includes(uid)).length;
+      const myFreshUpdates = trees.filter(t => t.ripenessUpdatedBy === uid && t.userId !== uid).length;
+      let myComments = 0;
+      trees.forEach(t => {
+        (t.comments || []).forEach(c => { if (c.userId === uid) myComments++; });
+      });
+      const points = (myTrees * 5) + (myVerifies * 3) + (myFreshUpdates * 2) + (myComments * 1);
+      return { myTrees, myVerifies, myComments, points, ...window.calculateRank(points) };
+    };
+
+    window.updateProfileAndRanks = function() {
+      const user = window.appState.currentUser;
+      const badge = document.getElementById("userBadgeText");
+      const rankIcon = document.getElementById("userRankIcon");
+      const topAvatar = document.getElementById("topBarAvatar");
+
+      if (!user) {
+        badge.textContent = "Giriş";
+        rankIcon.textContent = "👤";
+        rankIcon.classList.remove("hidden");
+        topAvatar.classList.add("hidden");
+        document.getElementById("notifBtn").classList.add("hidden");
+        document.getElementById("favoritesBtn").classList.add("hidden");
+        document.getElementById("authForms").classList.remove("hidden");
+        document.getElementById("profileView").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("notifBtn").classList.remove("hidden");
+      document.getElementById("favoritesBtn").classList.remove("hidden");
+      window.renderFavoritesModal();
+
+      const uDoc = window.appState.allUsers[user.uid] || {};
+      const stats = window.getUserStatsAndRank(user.uid);
+      const displayName = uDoc.name || user.displayName || user.email.split("@")[0];
+
+      if (window.appState.lastKnownLevel !== null && stats.current.level > window.appState.lastKnownLevel) {
+        window.triggerCelebration(
+          "YENİ KIDEM!",
+          `${stats.current.name} Oldun!`,
+          `Toplam ${stats.points} puana ulaşarak toplulukta yeni bir rütbeye yükseldin!`,
+          stats.current.emoji
+        );
+      }
+      window.appState.lastKnownLevel = stats.current.level;
+
+      badge.textContent = displayName;
+      if (uDoc.avatar) {
+        topAvatar.src = uDoc.avatar;
+        topAvatar.classList.remove("hidden");
+        rankIcon.classList.add("hidden");
+        document.getElementById("profileAvatarImg").src = uDoc.avatar;
+        document.getElementById("profileAvatarImg").classList.remove("hidden");
+        document.getElementById("profileRankEmoji").classList.add("hidden");
+      } else {
+        topAvatar.classList.add("hidden");
+        rankIcon.classList.remove("hidden");
+        rankIcon.textContent = window.isAdmin() ? "🛡️" : stats.current.emoji;
+        document.getElementById("profileAvatarImg").classList.add("hidden");
+        document.getElementById("profileRankEmoji").classList.remove("hidden");
+        document.getElementById("profileRankEmoji").textContent = stats.current.emoji;
+      }
+
+      document.getElementById("authForms").classList.add("hidden");
+      document.getElementById("profileView").classList.remove("hidden");
+      document.getElementById("bannedWarningBanner").classList.toggle("hidden", !window.isCurrentUserBanned());
+
+      document.getElementById("profileDisplayName").textContent = displayName;
+      const metaParts = [uDoc.city, uDoc.age ? `${uDoc.age} yaş` : "", uDoc.gender].filter(Boolean);
+      document.getElementById("profileSubInfo").textContent = metaParts.length ? metaParts.join(" · ") : user.email;
+
+      if (document.activeElement.id !== "profCity") document.getElementById("profCity").value = uDoc.city || "";
+      if (document.activeElement.id !== "profAge") document.getElementById("profAge").value = uDoc.age || "";
+      if (document.activeElement.id !== "profGender") document.getElementById("profGender").value = uDoc.gender || "";
+
+      document.getElementById("profileRankBadge").textContent = stats.current.name;
+      document.getElementById("profilePointsText").textContent = `${stats.points} Puan`;
+      document.getElementById("statTrees").textContent = stats.myTrees;
+      document.getElementById("statVerifies").textContent = stats.myVerifies;
+      document.getElementById("statComments").textContent = stats.myComments;
+      document.getElementById("nextRankText").textContent = `Sonraki: ${stats.next.name} (${stats.next.min} P)`;
+      document.getElementById("rankProgressBar").style.width = `${Math.min(100, Math.round(((stats.points - stats.current.min) / 50) * 100))}%`;
+
+      if (window.isAdmin()) {
+        document.getElementById("adminBanner").classList.remove("hidden");
+        document.getElementById("adminPanelBox").classList.remove("hidden");
+        window.renderAdminReports();
+      } else {
+        document.getElementById("adminBanner").classList.add("hidden");
+        document.getElementById("adminPanelBox").classList.add("hidden");
+        document.getElementById("adminAlertDot").classList.add("hidden");
+      }
+    };
+
+    window.renderAdminReports = function() {
+      const trees = window.appState.allTrees || [];
+      const users = Object.values(window.appState.allUsers || {});
+      const items = [];
+
+      trees.forEach(t => {
+        if ((t.reportedBy || []).length > 0) {
+          const firstPhoto = (t.photos && t.photos[0]) || t.photo;
+          items.push(`
+            <div class="bg-white p-2.5 rounded-xl border border-red-200 flex gap-2.5 items-center">
+              <img src="${firstPhoto}" class="w-12 h-12 rounded-lg object-cover bg-stone-200 shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="font-extrabold text-stone-900 text-xs truncate">${t.type} Ağacı (${t.reportedBy.length} Şikayet)</div>
+                <div class="text-[10px] text-stone-500 truncate">Ekleyen: ${t.userName}</div>
+                <button type="button" onclick="window.inspectReportedTree('${t.id}', null)" class="mt-1 bg-stone-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">🔍 Kaynağa Git ve İncele</button>
+              </div>
+            </div>
+          `);
+        }
+        (t.comments || []).forEach((c, idx) => {
+          if ((c.reportedBy || []).length > 0) {
+            items.push(`
+              <div class="bg-white p-2.5 rounded-xl border border-amber-300">
+                <div class="font-extrabold text-amber-900 text-xs">💬 Yorum Şikayeti (${c.reportedBy.length} Şikayet)</div>
+                <div class="text-[11px] text-stone-700 bg-stone-50 p-1.5 rounded my-1">"${c.text}" — <b>${c.user}</b></div>
+                <button type="button" onclick="window.inspectReportedTree('${t.id}', ${idx})" class="bg-stone-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">🔍 Yoruma Git ve İncele</button>
+              </div>
+            `);
+          }
+        });
+      });
+
+      users.forEach(u => {
+        if ((u.avatarReportedBy || []).length > 0 && u.avatar && !u.avatar.startsWith("data:image/svg")) {
+          items.push(`
+            <div class="bg-white p-2.5 rounded-xl border border-purple-300 flex gap-2.5 items-center">
+              <img src="${u.avatar}" class="w-12 h-12 rounded-full object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="font-extrabold text-purple-900 text-xs">👤 Profil Resmi (${u.avatarReportedBy.length} Şikayet)</div>
+                <div class="text-[10px] text-stone-500">${u.name || u.email}</div>
+                <button type="button" onclick="window.openPublicUserProfile('${u.uid}')" class="mt-1 bg-stone-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg cursor-pointer">🔍 Profili İncele</button>
+              </div>
+            </div>
+          `);
+        }
+      });
+
+      document.getElementById("totalReportsBadge").textContent = items.length;
+      document.getElementById("adminAlertDot").classList.toggle("hidden", items.length === 0);
+      document.getElementById("adminReportsContainer").innerHTML = items.length === 0
+        ? `<p class="text-xs text-stone-500 text-center py-2">Bekleyen şikayet bulunmuyor.</p>`
+        : items.join("");
+
+      const banned = users.filter(u => u.banned);
+      document.getElementById("bannedUsersList").innerHTML = banned.length === 0
+        ? `<span class="text-stone-400">Engelli kullanıcı yok.</span>`
+        : banned.map(u => `
+            <div class="flex justify-between items-center bg-white px-2 py-1 rounded border border-red-200">
+              <span>${u.name || u.email}</span>
+              <button type="button" onclick="window.toggleBanUser('${u.uid}', false)" class="text-emerald-700 font-bold underline cursor-pointer">Engeli Kaldır</button>
+            </div>
+          `).join("");
+    };
+
+    window.inspectReportedTree = function(treeId, commentIdx) {
+      const tree = window.appState.allTrees.find(t => t.id === treeId);
+      if (!tree) return;
+      document.getElementById("authModal").classList.add("hidden");
+      window.appState.highlightedCommentIdx = commentIdx;
+      window.map.setView([tree.lat, tree.lng], 18);
+      openTreeDetail(treeId);
+    };
+
+    window.toggleBanUser = async function(uid, banStatus) {
+      if (!window.isAdmin() || !uid) return;
+      await setDoc(doc(db, "users", uid), { banned: banStatus }, { merge: true });
+      window.showToast(banStatus ? "Kullanıcı engellendi (Banlandı)." : "Kullanıcının engeli kaldırıldı.");
+    };
+
+    document.getElementById("saveProfileMetaBtn").addEventListener("click", async () => {
+      if (!window.appState.currentUser) return;
+      const city = document.getElementById("profCity").value.trim();
+      const age = document.getElementById("profAge").value.trim();
+      const gender = document.getElementById("profGender").value;
+      if (window.containsBadContent(city)) return window.showToast("Şehir bilgisinde uygunsuz ifade var.");
+      await setDoc(doc(db, "users", window.appState.currentUser.uid), {
+        email: window.appState.currentUser.email,
+        name: window.appState.currentUser.displayName || window.appState.currentUser.email.split("@")[0],
+        city, age, gender
+      }, { merge: true });
+      document.getElementById("editProfileModal").classList.add("hidden");
+      window.showToast("Profil bilgilerin kaydedildi!");
+    });
+
+    document.getElementById("avatarFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file || !window.appState.currentUser) return;
+      if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+
+      const statusEl = document.getElementById("avatarAiStatus");
+      statusEl.classList.remove("hidden", "text-red-600", "text-green-700");
+      statusEl.classList.add("text-amber-600");
+      statusEl.textContent = "🔍 Profil fotoğrafı güvenlik taramasından geçiyor...";
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          if (window.appState.mobileNetModel) {
+            const preds = await window.appState.mobileNetModel.classify(img);
+            const labels = preds.map(p => p.className.toLowerCase()).join(", ");
+            const nsfw = ["bikini", "brassiere", "swimsuit", "maillot", "miniskirt", "lingerie", "toilet"];
+            if (nsfw.some(w => labels.includes(w))) {
+              statusEl.classList.replace("text-amber-600", "text-red-600");
+              statusEl.textContent = "❌ Uygunsuz görsel tespit edildi! Başka bir fotoğraf seçin.";
+              return;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          const size = 220;
+          canvas.width = size; canvas.height = size;
+          const minSide = Math.min(img.width, img.height);
+          canvas.getContext("2d").drawImage(img, (img.width - minSide)/2, (img.height - minSide)/2, minSide, minSide, 0, 0, size, size);
+          const avatarData = canvas.toDataURL("image/jpeg", 0.7);
+
+          await setDoc(doc(db, "users", window.appState.currentUser.uid), {
+            email: window.appState.currentUser.email,
+            name: window.appState.currentUser.displayName || window.appState.currentUser.email.split("@")[0],
+            avatar: avatarData,
+            avatarReportedBy: []
+          }, { merge: true });
+
+          statusEl.classList.replace("text-amber-600", "text-green-700");
+          statusEl.textContent = "✅ Profil fotoğrafın güncellendi!";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.openPublicUserProfile = function(uid) {
+      const uDoc = window.appState.allUsers[uid] || {};
+      const stats = window.getUserStatsAndRank(uid);
+      const treeSample = window.appState.allTrees.find(t => t.userId === uid);
+      const name = uDoc.name || (treeSample && treeSample.userName) || "Doğa Sever";
+
+      const avImg = document.getElementById("pubUserAvatar");
+      const avEmoji = document.getElementById("pubUserEmoji");
+      if (uDoc.avatar) {
+        avImg.src = uDoc.avatar;
+        avImg.classList.remove("hidden");
+        avEmoji.classList.add("hidden");
+      } else {
+        avImg.classList.add("hidden");
+        avEmoji.classList.remove("hidden");
+        avEmoji.textContent = stats.current.emoji;
+      }
+
+      document.getElementById("pubUserRank").textContent = stats.current.name;
+      document.getElementById("pubUserName").textContent = name;
+      const meta = [uDoc.city, uDoc.age ? `${uDoc.age} yaş` : "", uDoc.gender].filter(Boolean);
+      document.getElementById("pubUserDetails").textContent = meta.length ? meta.join(" · ") : "Konum bilgisi paylaşılmamış";
+      document.getElementById("pubUserStats").textContent = `${stats.points} Puan · ${stats.myTrees} Ağaç · ${stats.myVerifies} Onay`;
+
+      const repBtn = document.getElementById("reportUserAvatarBtn");
+      repBtn.classList.toggle("hidden", !uDoc.avatar || uDoc.avatar.startsWith("data:image/svg"));
+      repBtn.onclick = async () => {
+        if (!window.appState.currentUser) return window.showToast("Giriş yapmalısın.");
+        await setDoc(doc(db, "users", uid), { avatarReportedBy: arrayUnion(window.appState.currentUser.uid) }, { merge: true });
+        window.showToast("Profil fotoğrafı yönetici denetimine gönderildi.");
+      };
+
+      const adminBox = document.getElementById("adminPublicUserActions");
+      if (window.isAdmin()) {
+        adminBox.classList.remove("hidden");
+        document.getElementById("adminResetAvatarBtn").onclick = async () => {
+          await setDoc(doc(db, "users", uid), { avatar: "", avatarReportedBy: [] }, { merge: true });
+          window.showToast("Kullanıcının profil fotoğrafı kaldırıldı.");
+          document.getElementById("publicUserModal").classList.add("hidden");
+        };
+        document.getElementById("adminBanPublicUserBtn").onclick = () => {
+          window.toggleBanUser(uid, true);
+          document.getElementById("publicUserModal").classList.add("hidden");
+        };
+      } else {
+        adminBox.classList.add("hidden");
+      }
+
+      document.getElementById("publicUserModal").classList.remove("hidden");
+    };
+
+    onAuthStateChanged(auth, async user => {
+      window.appState.currentUser = user;
+      if (user) {
+        const initialStats = window.getUserStatsAndRank(user.uid);
+        window.appState.lastKnownLevel = initialStats.current.level;
+        window.listenUserNotifications(user.uid);
+        try {
+          await setDoc(doc(db, "users", user.uid), {
+            email: user.email,
+            name: user.displayName || user.email.split("@")[0]
+          }, { merge: true });
+        } catch (e) {}
+      } else {
+        window.appState.lastKnownLevel = null;
+      }
+      window.updateProfileAndRanks();
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      const name = document.getElementById("authName").value.trim();
+      try {
+        if (window.appState.authMode === "register") {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (name) await updateProfile(cred.user, { displayName: name });
+          await setDoc(doc(db, "users", cred.user.uid), { email, name: name || email.split("@")[0] }, { merge: true });
+          window.triggerCelebration("HOŞ GELDİN!", "Aramıza Katıldın!", "Tohum kıdemiyle doğa keşfine başladın 🌱", "🌱");
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+          window.showToast("Tekrar hoş geldin!");
+        }
+        window.updateProfileAndRanks();
+        document.getElementById("authModal").classList.add("hidden");
+      } catch (err) {
+        window.showToast("Giriş hatası: E-posta veya şifreni kontrol et.");
+      }
+    });
+
+    document.getElementById("forgotPassBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) return window.showToast("Önce yukarıdaki kutuya e-posta adresini yaz.");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        window.showToast("Şifre sıfırlama bağlantısı e-posta adresine gönderildi!");
+      } catch (err) {
+        window.showToast("Sıfırlama hatası: E-posta adresini kontrol et.");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      document.getElementById("authModal").classList.add("hidden");
+      window.showToast("Çıkış yapıldı.");
+    });
+
+    window.renderMarkers = function() {
+      window.markersLayer.clearLayers();
+      const search = window.normalizeTR(document.getElementById("searchInput").value);
+      window.appState.allTrees.filter(t => {
+        const isHiddenByReports = (t.reportedBy || []).length >= 3 && !window.isAdmin();
+        if (isHiddenByReports) return false;
+        const ripeInfo = window.getRipenessStatus(t);
+        if (window.appState.onlyFreshRipe && !ripeInfo.isFreshRipe) return false;
+        const matchSearch = !search ||
+                            window.normalizeTR(t.type).includes(search) ||
+                            window.normalizeTR(t.note).includes(search);
+        return matchSearch;
+      }).forEach(tree => {
+        const pinApp = window.getTreePinAppearance(tree.type);
+        const ripeInfo = window.getRipenessStatus(tree);
+        const isFullWord = pinApp.fullName.length <= 4;
+        const fontSize = isFullWord ? "12px" : "10px";
+        const pinSize = isFullWord ? 42 : 46;
+        const extraClass = ripeInfo.isFreshRipe ? "pin-fresh-ripe" : "";
+        const iconHtml = `<div class="custom-pin ${extraClass}" style="background:${pinApp.color}; width:${pinSize}px; height:${pinSize}px; font-size:${fontSize};">${pinApp.label}</div>`;
+        const marker = L.marker([tree.lat, tree.lng], {
+          icon: L.divIcon({ html: iconHtml, className: "", iconSize: [pinSize, pinSize], iconAnchor: [pinSize / 2, pinSize / 2] })
+        });
+        marker.on("click", () => {
+          window.appState.highlightedCommentIdx = null;
+          openTreeDetail(tree.id);
+        });
+        window.markersLayer.addLayer(marker);
+      });
+    };
+
+    onSnapshot(query(collection(db, "trees"), orderBy("createdAt", "desc")), snapshot => {
+      window.appState.allTrees = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      window.renderMarkers();
+      window.updateProfileAndRanks();
+      if (window.appState.selectedTreeId) openTreeDetail(window.appState.selectedTreeId);
+    });
+
+    document.getElementById("addTreeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.appState.currentUser || window.appState.draftPhotos.length === 0) return;
+      if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+
+      const selectedType = window.appState.selectedValidSpecies;
+      if (!selectedType) {
+        return window.showToast("Lütfen açılan listeden geçerli bir meyve veya ağaç adı seçin!");
+      }
+
+      const note = document.getElementById("treeNote").value.trim();
+      if (window.containsBadContent(note)) return window.showToast("Notunuzda uygunsuz ifadeler tespit edildi!");
+
+      const duplicate = window.appState.allTrees.find(t =>
+        window.normalizeTR(t.type) === window.normalizeTR(selectedType) &&
+        window.getDistanceMeters(t.lat, t.lng, window.appState.selectedCoords[0], window.appState.selectedCoords[1]) < 15
+      );
+      if (duplicate && !confirm(`Bu noktanın 15 metre yakınında zaten bir ${selectedType} ağacı kayıtlı. Yine de yeni ağaç olarak eklemek istiyor musun?`)) {
+        return;
+      }
+
+      const btn = document.getElementById("submitTreeBtn");
+      btn.disabled = true;
+      btn.textContent = "Kaydediliyor...";
+      const now = Date.now();
+      try {
+        await addDoc(collection(db, "trees"), {
+          type: selectedType,
+          ripeness: document.getElementById("treeRipeness").value,
+          ripenessUpdatedAt: now,
+          ripenessUpdatedBy: window.appState.currentUser.uid,
+          note: note,
+          photo: window.appState.draftPhotos[0],
+          photos: window.appState.draftPhotos,
+          lat: window.appState.selectedCoords[0],
+          lng: window.appState.selectedCoords[1],
+          userId: window.appState.currentUser.uid,
+          userName: window.appState.currentUser.displayName || window.appState.currentUser.email.split("@")[0],
+          verifiedBy: [window.appState.currentUser.uid],
+          reportedBy: [],
+          likedBy: [],
+          savedBy: [],
+          comments: [],
+          createdAt: now
+        });
+
+        document.getElementById("addModal").classList.add("hidden");
+        document.getElementById("addTreeForm").reset();
+        window.appState.selectedValidSpecies = "";
+        document.getElementById("livePinPreview").textContent = "?";
+        document.getElementById("livePinPreview").style.background = "#15803d";
+        document.getElementById("typeValidationHint").className = "text-[11px] font-semibold text-stone-500 -mt-2";
+        document.getElementById("typeValidationHint").textContent = "Harf yazdıkça alttan çıkan doğru meyve/ağaç adına dokunun.";
+        window.appState.draftPhotos = [];
+        window.renderDraftPhotos();
+        document.getElementById("aiCheckStatus").classList.add("hidden");
+
+        window.triggerCelebration(
+          "TEBRİKLER! +5 PUAN",
+          `${selectedType} Haritaya Eklendi!`,
+          "Canlı konum ve fotoğraf doğrulamasıyla haritaya yeni bir ağaç kazandırdın.",
+          "🌳"
+        );
+      } catch (err) {
+        window.showToast("Kayıt hatası: " + err.message);
+      } finally {
+        btn.textContent = "Haritaya Kaydet";
+        window.updateSubmitButtonState();
+      }
+    });
+
+    function openTreeDetail(id) {
+      const tree = window.appState.allTrees.find(t => t.id === id);
+      if (!tree) return;
+      window.appState.selectedTreeId = id;
+      const yesCount = (tree.verifiedBy || []).length;
+      const noCount = (tree.reportedBy || []).length;
+      const likes = tree.likedBy || [];
+      const saves = tree.savedBy || [];
+      const isLikedByMe = window.appState.currentUser && likes.includes(window.appState.currentUser.uid);
+      const isSavedByMe = window.appState.currentUser && saves.includes(window.appState.currentUser.uid);
+
+      const badge = document.getElementById("detailStatusBadge");
+      badge.textContent = yesCount >= 2 ? "✅ Topluluk Onaylı" : "🌱 Yeni Kayıt";
+      badge.className = "inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-100 text-green-800";
+
+      const ripeInfo = window.getRipenessStatus(tree);
+      const ripeBadge = document.getElementById("detailRipenessBadge");
+      ripeBadge.textContent = ripeInfo.badgeText;
+      ripeBadge.className = `inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${ripeInfo.badgeClass}`;
+      document.getElementById("ripenessTimerHint").textContent = ripeInfo.hintText;
+
+      document.getElementById("detailDateBadge").textContent = `📅 ${window.formatDateTR(tree.createdAt)}`;
+
+      const distMeters = window.getDistanceMeters(window.appState.userLocation[0], window.appState.userLocation[1], tree.lat, tree.lng);
+      document.getElementById("detailDistBadge").textContent = `📍 ${window.formatDistanceText(distMeters)}`;
+
+      document.getElementById("detailTitle").textContent = `${tree.type} Ağacı`;
+
+      const authorBtn = document.getElementById("detailAuthorBtn");
+      authorBtn.innerHTML = `<i class="fa-solid fa-user-circle"></i> ${tree.userName} (Profilini Gör)`;
+      authorBtn.onclick = () => window.openPublicUserProfile(tree.userId);
+
+      const likeBtn = document.getElementById("likeTreeBtn");
+      const heartIcon = document.getElementById("likeHeartIcon");
+      document.getElementById("likeCountText").textContent = `Beğen (${likes.length})`;
+      if (isLikedByMe) {
+        likeBtn.className = "w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border border-rose-300 bg-rose-50 text-rose-600 cursor-pointer";
+        heartIcon.className = "fa-solid fa-heart text-sm text-rose-600";
+      } else {
+        likeBtn.className = "w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border border-stone-200 bg-white text-stone-700 cursor-pointer";
+        heartIcon.className = "fa-regular fa-heart text-sm";
+      }
+      likeBtn.onclick = async () => {
+        if (!window.appState.currentUser) return window.showToast("Beğenmek için giriş yapmalısın.");
+        if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+        const uid = window.appState.currentUser.uid;
+        if (likes.includes(uid)) {
+          await updateDoc(doc(db, "trees", tree.id), { likedBy: arrayRemove(uid) });
+        } else {
+          await updateDoc(doc(db, "trees", tree.id), { likedBy: arrayUnion(uid) });
+          await window.sendNotification(tree.userId, tree.id, tree.type, "like", "");
+        }
+      };
+
+      const favBtn = document.getElementById("favTreeBtn");
+      const favIcon = document.getElementById("favBookmarkIcon");
+      document.getElementById("favBtnText").textContent = isSavedByMe ? "Kaydedildi" : "Kaydet";
+      if (isSavedByMe) {
+        favBtn.className = "w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border border-amber-500 bg-amber-400 text-amber-950 shadow-sm cursor-pointer";
+        favIcon.className = "fa-solid fa-bookmark text-sm text-amber-950";
+      } else {
+        favBtn.className = "w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border border-stone-200 bg-white text-stone-700 cursor-pointer";
+        favIcon.className = "fa-regular fa-bookmark text-sm text-stone-600";
+      }
+      favBtn.onclick = async () => {
+        if (!window.appState.currentUser) return window.showToast("Kaydetmek için giriş yapmalısın.");
+        const uid = window.appState.currentUser.uid;
+        if (saves.includes(uid)) {
+          await updateDoc(doc(db, "trees", tree.id), { savedBy: arrayRemove(uid) });
+          window.showToast("Favorilerden çıkarıldı.");
+        } else {
+          await updateDoc(doc(db, "trees", tree.id), { savedBy: arrayUnion(uid) });
+          window.showToast("Kaydettiğim Ağaçlar listesine eklendi! 🔖");
+        }
+      };
+
+      const photos = (tree.photos && tree.photos.length > 0) ? tree.photos : [tree.photo];
+      document.getElementById("detailImg").src = photos[0];
+      const thumbsBox = document.getElementById("detailGalleryThumbs");
+      thumbsBox.innerHTML = photos.length <= 1 ? "" : photos.map((p, i) => `
+        <img src="${p}" onclick="document.getElementById('detailImg').src='${p}'" class="w-16 h-14 object-cover rounded-xl border-2 ${i === 0 ? 'border-green-600' : 'border-stone-200'} cursor-pointer" />
+      `).join("");
+
+      document.getElementById("detailNote").textContent = tree.note || "Not bırakılmamış.";
+      document.getElementById("verifyCounts").textContent = `${yesCount} Onay · ${noCount} Şikayet`;
+      document.getElementById("directionsLink").href = `https://www.google.com/maps/dir/?api=1&destination=${tree.lat},${tree.lng}`;
+
+      const adminBox = document.getElementById("adminTreeActionBox");
+      if (window.isAdmin()) {
+        adminBox.classList.remove("hidden");
+        document.getElementById("adminTreeReportCount").textContent = `${noCount} Şikayet`;
+        document.getElementById("adminClearReportBtn").onclick = async () => {
+          await updateDoc(doc(db, "trees", tree.id), { reportedBy: [] });
+          window.showToast("Şikayet fake işaretlendi ve kayıt temize çıkarıldı.");
+        };
+        document.getElementById("adminDeleteTreeBtn").onclick = async () => {
+          await deleteDoc(doc(db, "trees", tree.id));
+          document.getElementById("detailModal").classList.add("hidden");
+          window.showToast("Kayıt kalıcı olarak silindi.");
+        };
+        document.getElementById("adminBanAuthorBtn").onclick = () => {
+          window.toggleBanUser(tree.userId, true);
+        };
+      } else {
+        adminBox.classList.add("hidden");
+      }
+
+      const list = document.getElementById("commentsList");
+      const allComments = tree.comments || [];
+      list.innerHTML = allComments.length === 0
+        ? `<p class="text-xs text-stone-400">Henüz yorum yok.</p>`
+        : allComments.map((c, idx) => {
+            const cReports = (c.reportedBy || []).length;
+            if (cReports >= 3 && !window.isAdmin()) return "";
+            const isHighlighted = window.appState.highlightedCommentIdx === idx;
+            return `
+              <div class="${isHighlighted ? 'bg-amber-100 border-2 border-amber-500' : 'bg-stone-50'} p-2.5 rounded-xl text-xs space-y-1.5">
+                <div class="flex justify-between items-start gap-2">
+                  <div class="min-w-0 break-words">
+                    <button type="button" onclick="window.openPublicUserProfile('${c.userId}')" class="font-extrabold text-green-800 underline cursor-pointer">${c.user}:</button>
+                    <span class="text-stone-800"> ${c.text}</span>
+                  </div>
+                  <button type="button" onclick="window.reportComment(${idx})" title="Yorumu Şikayet Et" class="text-stone-400 hover:text-red-600 text-[11px] cursor-pointer shrink-0">🚩</button>
+                </div>
+                ${window.isAdmin() ? `
+                  <div class="flex items-center justify-between bg-red-50 px-2 py-1 rounded-lg border border-red-200 text-[10px]">
+                    <span class="font-bold text-red-700">Admin (${cReports} şikayet):</span>
+                    <div class="flex gap-1.5">
+                      ${cReports > 0 ? `<button type="button" onclick="window.clearCommentReport(${idx})" class="bg-emerald-600 text-white px-2 py-0.5 rounded font-bold cursor-pointer">Fake Şikayet</button>` : ""}
+                      <button type="button" onclick="window.deleteComment(${idx})" class="bg-red-600 text-white px-2 py-0.5 rounded font-bold cursor-pointer">Yorumu Sil</button>
+                      <button type="button" onclick="window.toggleBanUser('${c.userId}', true)" class="bg-stone-900 text-white px-2 py-0.5 rounded font-bold cursor-pointer">Banla</button>
+                    </div>
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("");
+
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    window.reportComment = async function(idx) {
+      if (!window.appState.currentUser) return window.showToast("Giriş yapmalısın.");
+      if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+      const tree = window.appState.allTrees.find(t => t.id === window.appState.selectedTreeId);
+      if (!tree) return;
+      const updated = [...(tree.comments || [])];
+      const reps = new Set(updated[idx].reportedBy || []);
+      reps.add(window.appState.currentUser.uid);
+      updated[idx].reportedBy = Array.from(reps);
+      await updateDoc(doc(db, "trees", tree.id), { comments: updated });
+      window.showToast("Yorum şikayeti yönetici denetimine gönderildi.");
+    };
+
+    window.clearCommentReport = async function(idx) {
+      if (!window.isAdmin()) return;
+      const tree = window.appState.allTrees.find(t => t.id === window.appState.selectedTreeId);
+      if (!tree) return;
+      const updated = [...(tree.comments || [])];
+      updated[idx].reportedBy = [];
+      await updateDoc(doc(db, "trees", tree.id), { comments: updated });
+      window.appState.highlightedCommentIdx = null;
+      window.showToast("Yorum şikayeti fake olarak işaretlendi.");
+    };
+
+    window.deleteComment = async function(idx) {
+      if (!window.isAdmin()) return;
+      const tree = window.appState.allTrees.find(t => t.id === window.appState.selectedTreeId);
+      if (!tree) return;
+      const updated = [...(tree.comments || [])];
+      updated.splice(idx, 1);
+      await updateDoc(doc(db, "trees", tree.id), { comments: updated });
+      window.appState.highlightedCommentIdx = null;
+      window.showToast("Yorum kalıcı olarak silindi.");
+    };
+
+    document.querySelectorAll(".ripe-update-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!window.appState.currentUser) return window.showToast("Giriş yapmalısın.");
+        if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+        await updateDoc(doc(db, "trees", window.appState.selectedTreeId), {
+          ripeness: btn.dataset.ripe,
+          ripenessUpdatedAt: Date.now(),
+          ripenessUpdatedBy: window.appState.currentUser.uid
+        });
+        window.showToast(`Durum "${btn.dataset.ripe}" olarak güncellendi! (+2 Puan)`);
+      });
+    });
+
+    document.getElementById("verifyYesBtn").addEventListener("click", async () => {
+      if (!window.appState.currentUser) return window.showToast("Giriş yapmalısın.");
+      if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+      const tree = window.appState.allTrees.find(t => t.id === window.appState.selectedTreeId);
+      if (!tree) return;
+
+      if (!window.appState.hasRealGPS) {
+        return window.showToast("Konum doğrulaması için telefonunun GPS iznini açmalısın!");
+      }
+      const dist = window.getDistanceMeters(window.appState.userLocation[0], window.appState.userLocation[1], tree.lat, tree.lng);
+      if (dist > 100 && !window.isAdmin()) {
+        return window.showToast(`Ağaca ${Math.round(dist)}m uzaktasın. Onaylamak için en fazla 100m yakınında olmalısın!`);
+      }
+
+      await updateDoc(doc(db, "trees", window.appState.selectedTreeId), { verifiedBy: arrayUnion(window.appState.currentUser.uid) });
+      window.showToast("Yerinde onaylandı! +3 Puan ✅");
+    });
+
+    document.getElementById("verifyNoBtn").addEventListener("click", async () => {
+      if (!window.appState.currentUser) return window.showToast("Giriş yapmalısın.");
+      if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+      await updateDoc(doc(db, "trees", window.appState.selectedTreeId), { reportedBy: arrayUnion(window.appState.currentUser.uid) });
+      window.showToast("Şikayetiniz yönetici denetim merkezine iletildi.");
+    });
+
+    document.getElementById("commentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!window.appState.currentUser) return window.showToast("Giriş yapmalısın.");
+      if (window.isCurrentUserBanned()) return window.showToast("Hesabınız kısıtlı.");
+      const tree = window.appState.allTrees.find(t => t.id === window.appState.selectedTreeId);
+      if (!tree) return;
+
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim();
+      if (!text) return;
+      if (window.containsBadContent(text)) {
+        return window.showToast("Yorumunuzda uygunsuz ifadeler veya link tespit edildi!");
+      }
+      await updateDoc(doc(db, "trees", tree.id), {
+        comments: arrayUnion({
+          userId: window.appState.currentUser.uid,
+          user: window.appState.currentUser.displayName || window.appState.currentUser.email.split("@")[0],
+          text: text,
+          reportedBy: [],
+          date: Date.now()
+        })
+      });
+      await window.sendNotification(tree.userId, tree.id, tree.type, "comment", text.slice(0, 60));
+      input.value = "";
+      window.showToast("Yorum eklendi! +1 Puan");
+    });
+  </script>
+</body>
+</html>
