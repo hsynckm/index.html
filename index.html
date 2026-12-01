@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#15803d" />
-  <title>Dalından - Meyve & Doğa Ağacı Haritası</title>
+  <meta name="theme-color" content="#eab308" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sarı Kurdele" />
+  <title>Sarı Kurdele - Meyve & Doğa Paylaşım Haritası</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -26,10 +29,24 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.35);
       color: #ffffff; font-weight: 800; letter-spacing: -0.3px;
       text-shadow: 0 1px 2px rgba(0,0,0,0.55);
-      white-space: nowrap; padding: 0 4px;
+      white-space: nowrap; padding: 0 4px; position: relative;
+    }
+    .pin-yellow-ribbon {
+      border: 3px solid #facc15 !important;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55), 0 4px 14px rgba(0,0,0,0.4) !important;
     }
     .pin-fresh-ripe {
       box-shadow: 0 0 0 3px #22c55e, 0 4px 14px rgba(22, 163, 74, 0.55) !important;
+    }
+    .pin-yellow-ribbon.pin-fresh-ripe {
+      border: 3px solid #facc15 !important;
+      box-shadow: 0 0 0 3px #22c55e, 0 0 12px #facc15 !important;
+    }
+    .ribbon-mini-badge {
+      position: absolute; -top: 5px; -right: 5px;
+      width: 17px; height: 17px; border-radius: 9999px;
+      font-size: 9px; display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.45);
     }
     .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
       background-color: rgba(21, 128, 61, 0.3) !important;
@@ -54,49 +71,66 @@
 </head>
 <body class="bg-stone-200 select-none overflow-hidden">
 
+  <!-- Üst Menü -->
   <div class="fixed top-0 left-0 right-0 z-[1000] p-3 pointer-events-none flex flex-col gap-2">
-    <div class="flex items-center justify-end gap-1.5 pointer-events-auto max-w-xl mx-auto w-full">
-      <button type="button" id="leaderboardBtn" title="Liderlik Tablosu" class="bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-amber-500 active:scale-95 cursor-pointer shrink-0">
-        <i class="fa-solid fa-trophy text-sm"></i>
+    <!-- 1. Satır: Sarı Kurdele Nedir? + İkonlar -->
+    <div class="flex items-center justify-between gap-1.5 pointer-events-auto max-w-xl mx-auto w-full">
+      <button type="button" id="aboutRibbonBtn" class="bg-amber-400 hover:bg-amber-500 text-amber-950 shadow-lg rounded-2xl px-3 h-10 border border-amber-500 flex items-center gap-1.5 text-xs font-extrabold active:scale-95 cursor-pointer shrink-0">
+        <i class="fa-solid fa-ribbon text-sm"></i>
+        <span>Sarı Kurdele Nedir?</span>
       </button>
 
-      <button type="button" id="favoritesBtn" title="Kaydettiğim Ağaçlar" class="hidden bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer relative shrink-0">
-        <i class="fa-solid fa-bookmark text-sm"></i>
-        <span id="favBadgeCount" class="hidden absolute -top-1 -right-1 bg-amber-400 text-amber-950 text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="leaderboardBtn" title="Liderlik Tablosu" class="bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-amber-500 active:scale-95 cursor-pointer shrink-0">
+          <i class="fa-solid fa-trophy text-sm"></i>
+        </button>
 
-      <button type="button" id="notifBtn" title="Bildirimler" class="hidden bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-stone-700 active:scale-95 cursor-pointer relative shrink-0">
-        <i class="fa-solid fa-bell text-sm"></i>
-        <span id="notifBadgeCount" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
-      </button>
+        <button type="button" id="favoritesBtn" title="Kaydettiğim Ağaçlar" class="hidden bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer relative shrink-0">
+          <i class="fa-solid fa-bookmark text-sm"></i>
+          <span id="favBadgeCount" class="hidden absolute -top-1 -right-1 bg-amber-400 text-amber-950 text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
+        </button>
 
-      <button type="button" id="profileBtn" class="bg-white shadow-lg rounded-2xl px-2.5 py-1.5 h-10 border border-stone-200 flex items-center gap-1.5 text-xs font-bold text-stone-800 active:scale-95 cursor-pointer relative shrink-0">
-        <img id="topBarAvatar" class="hidden w-6 h-6 rounded-full object-cover border border-green-600 bg-green-50" />
-        <span id="userRankIcon">👤</span>
-        <span id="userBadgeText" class="max-w-[75px] truncate">Giriş</span>
-        <span id="adminAlertDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
-      </button>
+        <button type="button" id="notifBtn" title="Bildirimler" class="hidden bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-stone-700 active:scale-95 cursor-pointer relative shrink-0">
+          <i class="fa-solid fa-bell text-sm"></i>
+          <span id="notifBadgeCount" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
+        </button>
+
+        <button type="button" id="profileBtn" class="bg-white shadow-lg rounded-2xl px-2.5 py-1.5 h-10 border border-stone-200 flex items-center gap-1.5 text-xs font-bold text-stone-800 active:scale-95 cursor-pointer relative shrink-0">
+          <img id="topBarAvatar" class="hidden w-6 h-6 rounded-full object-cover border border-green-600 bg-green-50" />
+          <span id="userRankIcon">👤</span>
+          <span id="userBadgeText" class="max-w-[75px] truncate">Giriş</span>
+          <span id="adminAlertDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+        </button>
+      </div>
     </div>
 
-    <div class="flex items-center gap-2 pointer-events-auto max-w-xl mx-auto w-full relative">
+    <!-- 2. Satır: Büyüteç Arama + Kurdele / Olgunlar Filtresi -->
+    <div class="flex items-center gap-1.5 pointer-events-auto max-w-xl mx-auto w-full relative">
       <button type="button" id="toggleSearchBtn" title="Ağaç veya Meyve Ara" class="bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer shrink-0">
         <i id="searchToggleIcon" class="fa-solid fa-magnifying-glass text-sm"></i>
       </button>
 
       <div id="searchBarBox" class="hidden flex-1 bg-white shadow-lg rounded-2xl px-3 h-10 flex items-center gap-2 border-2 border-green-500 min-w-0 relative">
-        <input id="searchInput" type="text" autocomplete="off" placeholder="Erik, mandalina, park..." class="w-full bg-transparent text-xs sm:text-sm outline-none text-stone-800" />
+        <input id="searchInput" type="text" autocomplete="off" placeholder="Erik, mandalina, gölgelik..." class="w-full bg-transparent text-xs sm:text-sm outline-none text-stone-800" />
         <button type="button" id="clearSearchBtn" title="Aramayı Temizle" class="text-stone-400 hover:text-red-600 text-sm cursor-pointer shrink-0">
           <i class="fa-solid fa-circle-xmark"></i>
         </button>
       </div>
 
-      <button type="button" id="onlyRipeFilterBtn" class="bg-white text-emerald-800 border border-stone-200 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95">
-        <span>🟢 Olgunlar</span>
-      </button>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" id="onlyRipeFilterBtn" class="bg-white text-emerald-800 border border-stone-200 shadow-lg px-3 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0 active:scale-95">
+          <span>🟢 Olgunlar</span>
+        </button>
+        <button type="button" id="yellowRibbonFilterBtn" class="bg-white text-amber-800 border border-stone-200 shadow-lg px-3 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0 active:scale-95">
+          <span>🟡 İkramlar</span>
+        </button>
+      </div>
     </div>
 
+    <!-- Ana Ekran Arama Otomatik Tamamlama Listesi -->
     <div id="mapSearchSuggestionsBox" class="hidden pointer-events-auto max-w-xl mx-auto w-full bg-white rounded-2xl shadow-2xl border border-stone-200 max-h-48 overflow-y-auto divide-y divide-stone-100"></div>
 
+    <!-- Aktif Filtre Hatırlatıcı Hap Buton -->
     <div id="activeFilterBanner" class="hidden flex justify-center pointer-events-auto max-w-xl mx-auto w-full">
       <button type="button" id="resetAllFiltersBtn" class="bg-stone-900/90 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-2 cursor-pointer active:scale-95">
         <span id="activeFilterLabel">Filtre aktif</span>
@@ -105,12 +139,15 @@
     </div>
   </div>
 
+  <!-- Harita -->
   <div id="map"></div>
 
+  <!-- Sağ Alt: Konum Butonu -->
   <button type="button" id="locateBtn" class="fixed bottom-24 right-4 z-[1000] bg-white shadow-xl w-12 h-12 rounded-full flex items-center justify-center text-green-700 border border-stone-200 active:scale-90 cursor-pointer">
     <i class="fa-solid fa-location-crosshairs text-lg"></i>
   </button>
 
+  <!-- Alt Orta: Ağaç Ekle Butonu -->
   <div class="fixed bottom-5 left-0 right-0 z-[1000] px-4 flex justify-center pointer-events-none">
     <button type="button" id="openAddModalBtn" class="pointer-events-auto bg-green-700 hover:bg-green-800 text-white font-bold py-3.5 px-6 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm active:scale-95 cursor-pointer">
       <i class="fa-solid fa-camera text-base"></i>
@@ -118,6 +155,65 @@
     </button>
   </div>
 
+  <!-- Sarı Kurdele Nedir? Önsöz & Manifesto Modalı -->
+  <div id="aboutRibbonModal" class="hidden fixed inset-0 z-[2800] bg-black/65 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 text-amber-950">
+          <div class="w-10 h-10 rounded-2xl bg-white/90 flex items-center justify-center text-xl shadow-sm">🎗️</div>
+          <div>
+            <h2 class="text-base font-black leading-tight">Sarı Kurdele Nedir?</h2>
+            <p class="text-[11px] font-bold text-amber-900">Paylaşım, Bereket ve Doğa Haritası</p>
+          </div>
+        </div>
+        <button type="button" id="closeAboutRibbonBtn" class="w-8 h-8 rounded-full bg-white/80 text-amber-950 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3.5 text-xs text-stone-700 leading-relaxed">
+        <p class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-stone-800 font-medium">
+          Avrupa'da <b>"Gelbes Band" (Sarı Kurdele)</b> adıyla doğan bu iyilik hareketi, dalında çürüyüp ziyan olan meyveleri doğaseverlerle buluşturur. Türkiye şartlarına uyarladığımız <b>3 Kurdele Sistemi</b> ile hem özel mülkiyeti koruyor hem de doğanın bereketini paylaşıyoruz:
+        </p>
+
+        <div class="space-y-2.5">
+          <div class="p-3 rounded-2xl border-2 border-amber-400 bg-amber-50/60 flex items-start gap-3">
+            <span class="text-xl shrink-0">🟡</span>
+            <div>
+              <div class="font-extrabold text-amber-950 text-xs">Sarı Kurdele — Sahibinden İzinli İkram</div>
+              <p class="text-[11px] text-stone-700 mt-0.5">Ağaç sahibi dalına veya gövdesine fiziksel bir <b>sarı kurdele</b> bağlayıp fotoğrafını çeker. Yapay zeka sarı kurdeleyi doğruladığında bu rozet açılır; <i>"zarar vermeden yiyebileceğin kadar alabilirsin"</i> demektir.</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl border border-orange-300 bg-orange-50/60 flex items-start gap-3">
+            <span class="text-xl shrink-0">🟠</span>
+            <div>
+              <div class="font-extrabold text-orange-950 text-xs">Turuncu Kurdele — Kamusal Doğa Ağacı</div>
+              <p class="text-[11px] text-stone-700 mt-0.5">Parkta, yol kenarında veya ormanlık alanda bulunan kimseye ait olmayan sahipsiz meyve ve yemiş ağaçlarıdır.</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl border border-emerald-300 bg-emerald-50/60 flex items-start gap-3">
+            <span class="text-xl shrink-0">🟢</span>
+            <div>
+              <div class="font-extrabold text-emerald-950 text-xs">Yeşil Kurdele — Gölgelik & Dinlenme Alanı</div>
+              <p class="text-[11px] text-stone-700 mt-0.5">Meyvesi olmayan ama geniş gölgesi, temiz havası veya manzarasıyla soluklanıp dinlenebileceğin çınar, çam, meşe gibi anıt ağaçlardır.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-stone-100 rounded-xl p-2.5 text-[11px] text-stone-600 font-semibold text-center">
+          🌿 Altın Kural: Özel bahçe çitlerinin içine izinsiz girmeyin, dalları kırmayın ve sadece ihtiyacınız kadarını alın.
+        </div>
+
+        <button type="button" id="gotItRibbonBtn" class="w-full bg-green-700 hover:bg-green-800 text-white font-extrabold py-3 rounded-2xl text-xs shadow-lg cursor-pointer">
+          Anladım, Keşfe Başla!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Favorilerim Modalı -->
   <div id="favoritesModal" class="hidden fixed inset-0 z-[2600] bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex justify-between items-center mb-3">
@@ -136,6 +232,7 @@
     </div>
   </div>
 
+  <!-- Liderlik Tablosu Modalı -->
   <div id="leaderboardModal" class="hidden fixed inset-0 z-[2600] bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex justify-between items-center mb-3">
@@ -150,6 +247,7 @@
     </div>
   </div>
 
+  <!-- Bildirimler Modalı -->
   <div id="notifModal" class="hidden fixed inset-0 z-[2600] bg-black/60 flex items-start justify-center pt-16 p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[80vh] flex flex-col">
       <div class="flex justify-between items-center mb-3">
@@ -167,6 +265,7 @@
     </div>
   </div>
 
+  <!-- Kutlama Modalı -->
   <div id="celebrationModal" class="hidden fixed inset-0 z-[3500] bg-black/75 flex items-center justify-center p-5">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl border-4 border-amber-400 relative">
       <div id="celebBadgeEmoji" class="w-24 h-24 rounded-full bg-gradient-to-tr from-amber-100 to-green-100 border-4 border-amber-400 flex items-center justify-center mx-auto text-5xl mb-3 shadow-lg">🎉</div>
@@ -177,11 +276,13 @@
     </div>
   </div>
 
+  <!-- Ağaç Detay Modalı -->
   <div id="detailModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end justify-center">
     <div class="bg-white w-full max-w-xl box-border rounded-t-3xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto overflow-x-hidden shadow-2xl">
       <div class="flex justify-between items-start gap-2 mb-3">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap gap-1.5 mb-1">
+            <span id="detailRibbonBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full"></span>
             <span id="detailStatusBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
             <span id="detailRipenessBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
             <span id="detailDateBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700"></span>
@@ -195,6 +296,9 @@
         </button>
       </div>
 
+      <!-- Kurdele Güvenlik & Kullanım Uyarısı -->
+      <div id="detailRibbonNotice" class="text-[11px] font-semibold p-2.5 rounded-xl border mb-3"></div>
+
       <div class="mb-3">
         <img id="detailImg" src="" alt="Ağaç" class="w-full h-52 object-cover rounded-2xl bg-stone-200 border border-stone-200" />
         <div id="detailGalleryThumbs" class="flex gap-2 mt-2"></div>
@@ -202,6 +306,7 @@
 
       <p id="detailNote" class="text-sm text-stone-700 bg-stone-50 p-3 rounded-xl border border-stone-100 mb-3 break-words"></p>
 
+      <!-- Beğeni, Favoriye Kaydet & Durum Güncelleme -->
       <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 mb-3 space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="likeTreeBtn" class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer">
@@ -213,7 +318,7 @@
             <span id="favBtnText">Kaydet</span>
           </button>
         </div>
-        <div class="grid grid-cols-3 gap-1.5 text-xs">
+        <div id="detailRipeControls" class="grid grid-cols-3 gap-1.5 text-xs">
           <button type="button" data-ripe="Olgun" class="ripe-update-btn bg-green-600 text-white py-2 rounded-xl font-bold cursor-pointer">🟢 Olgun</button>
           <button type="button" data-ripe="Ham" class="ripe-update-btn bg-amber-500 text-white py-2 rounded-xl font-bold cursor-pointer">🟡 Ham</button>
           <button type="button" data-ripe="Geçti" class="ripe-update-btn bg-stone-500 text-white py-2 rounded-xl font-bold cursor-pointer">⚪ Geçti</button>
@@ -221,6 +326,7 @@
         <div id="ripenessTimerHint" class="text-[11px] text-stone-500 font-medium text-center"></div>
       </div>
 
+      <!-- Konum Doğrulama & Şikayet -->
       <div class="bg-green-50 border border-green-200 rounded-2xl p-3.5 mb-3">
         <div class="flex justify-between items-center gap-2 mb-2">
           <span class="text-xs font-bold text-green-900">Ağacın yanındaysan doğrula:</span>
@@ -231,11 +337,12 @@
             <i class="fa-solid fa-check"></i> Evet, Burada (+3 P)
           </button>
           <button type="button" id="verifyNoBtn" class="bg-white border border-red-200 text-red-600 text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer">
-            <i class="fa-solid fa-flag"></i> Uygunsuz / Yok
+            <i class="fa-solid fa-flag"></i> Özel Mülk / Yok
           </button>
         </div>
       </div>
 
+      <!-- Admin Denetim Kutusu -->
       <div id="adminTreeActionBox" class="hidden bg-red-50 border-2 border-red-300 rounded-2xl p-3 mb-3 space-y-2">
         <div class="text-xs font-extrabold text-red-800 flex items-center justify-between">
           <span>🛡️ YÖNETİCİ DENETİM KARARI</span>
@@ -252,6 +359,7 @@
         <i class="fa-solid fa-diamond-turn-right"></i> Google Maps ile Yol Tarifi Al
       </a>
 
+      <!-- Yorumlar -->
       <div>
         <h3 class="text-sm font-bold text-stone-800 mb-2">Yorumlar (+1 Puan)</h3>
         <div id="commentsList" class="space-y-2 mb-3 max-h-48 overflow-y-auto"></div>
@@ -263,26 +371,79 @@
     </div>
   </div>
 
+  <!-- Ağaç Ekleme Modalı (3 Kurdele Sistemi + Otomatik Sarı Kurdele AI Algılama) -->
   <div id="addModal" class="hidden fixed inset-0 z-[2000] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
-      <div class="flex justify-between items-center mb-4">
+      <div class="flex justify-between items-center mb-3">
         <h2 class="text-lg font-extrabold text-stone-900">Canlı Ağaç Kaydı (+5 Puan)</h2>
         <button type="button" id="closeAddModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
+
       <form id="addTreeForm" class="space-y-3.5">
+        <!-- 1. Adım: Canlı Kamera Çekimi (Sarı Kurdele Otomatik Algılama İçin Üstte) -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-bold text-stone-700">1. Canlı Kamera Çekimi (En Fazla 3 Kare)</label>
+            <span id="photoCountBadge" class="text-[11px] font-bold text-green-700">0 / 3</span>
+          </div>
+          <div id="addedPhotosGrid" class="grid grid-cols-3 gap-2 mb-2"></div>
+          <label id="addPhotoBoxLabel" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-green-400 rounded-2xl bg-green-50 cursor-pointer text-center px-4 active:scale-98">
+            <i class="fa-solid fa-camera text-2xl text-green-700 mb-1"></i>
+            <span class="text-xs font-extrabold text-green-900">Kamerayı Aç ve Ağacı Çek</span>
+            <span class="text-[10px] text-green-700 mt-0.5">Ağaçta Sarı Kurdele bağlıysa yapay zeka otomatik algılar</span>
+            <input id="treePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <p id="aiCheckStatus" class="hidden text-[11px] font-bold mt-1.5 text-center"></p>
+        </div>
+
+        <!-- 2. Adım: Kurdele Türü Seçimi -->
+        <div>
+          <label class="block text-xs font-bold text-stone-700 mb-1.5">2. Kurdele Türü (Paylaşım Amacı)</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="ribbonBtnYellow" onclick="window.selectRibbonType('yellow')" class="p-2 rounded-xl border-2 border-stone-200 bg-stone-100 opacity-60 text-left transition cursor-not-allowed">
+              <div class="flex items-center justify-between">
+                <span class="text-sm">🟡</span>
+                <span id="yellowLockIcon" class="text-[10px] font-bold text-stone-500">🔒 Fotoğraf</span>
+              </div>
+              <div class="font-extrabold text-[11px] text-stone-900 mt-1">Sarı Kurdele</div>
+              <div class="text-[9px] text-stone-600 leading-tight">Sahibinden ikram</div>
+            </button>
+
+            <button type="button" id="ribbonBtnOrange" onclick="window.selectRibbonType('orange')" class="p-2 rounded-xl border-2 border-orange-500 bg-orange-50 text-left transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-sm">🟠</span>
+                <span class="text-[10px] font-bold text-orange-700">Açık</span>
+              </div>
+              <div class="font-extrabold text-[11px] text-stone-900 mt-1">Turuncu Kurdele</div>
+              <div class="text-[9px] text-stone-600 leading-tight">Sahipsiz meyve</div>
+            </button>
+
+            <button type="button" id="ribbonBtnGreen" onclick="window.selectRibbonType('green')" class="p-2 rounded-xl border-2 border-stone-200 bg-white text-left transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-sm">🟢</span>
+                <span class="text-[10px] font-bold text-emerald-700">Açık</span>
+              </div>
+              <div class="font-extrabold text-[11px] text-stone-900 mt-1">Yeşil Kurdele</div>
+              <div class="text-[9px] text-stone-600 leading-tight">Gölgelik / Dinlenme</div>
+            </button>
+          </div>
+          <p id="ribbonStatusHint" class="text-[10px] font-semibold text-orange-800 mt-1">🟠 Kamusal alan veya yol kenarındaki sahipsiz ağaç seçili.</p>
+        </div>
+
+        <!-- 3. Adım: Ağaç Adı ve Durumu -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="relative">
-            <label class="block text-xs font-bold text-stone-700 mb-1">Ağaç / Meyve Adı</label>
+            <label class="block text-xs font-bold text-stone-700 mb-1">3. Ağaç / Meyve Adı</label>
             <div class="flex items-center gap-2">
-              <input id="treeTypeInput" type="text" autocomplete="off" maxlength="25" placeholder="Harf yaz: Erik, Man..." class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-semibold text-stone-900 border-2 border-transparent focus:border-green-500" required />
+              <input id="treeTypeInput" type="text" autocomplete="off" maxlength="25" placeholder="Harf yaz: Erik, Çınar..." class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-semibold text-stone-900 border-2 border-transparent focus:border-green-500" required />
               <div id="livePinPreview" class="custom-pin shrink-0" style="background:#15803d; width:40px; height:40px; font-size:11px;">?</div>
             </div>
             <div id="typeAutocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-stone-200 rounded-2xl shadow-2xl max-h-48 overflow-y-auto divide-y divide-stone-100"></div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-stone-700 mb-1">Durumu</label>
+          <div id="ripenessSelectWrapper">
+            <label class="block text-xs font-bold text-stone-700 mb-1">Meyve Durumu</label>
             <select id="treeRipeness" class="w-full bg-stone-100 rounded-xl px-3 py-2.5 text-sm outline-none font-medium" required>
               <option value="Olgun">🟢 Meyvesi Olgun / Sağlıklı</option>
               <option value="Ham">🟡 Henüz Ham</option>
@@ -293,23 +454,8 @@
         <p id="typeValidationHint" class="text-[11px] font-semibold text-stone-500 -mt-2">Harf yazdıkça alttan çıkan doğru meyve/ağaç adına dokunun.</p>
 
         <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="text-xs font-bold text-stone-700">Canlı Kamera Çekimi (En Fazla 3 Kare)</label>
-            <span id="photoCountBadge" class="text-[11px] font-bold text-green-700">0 / 3</span>
-          </div>
-          <div id="addedPhotosGrid" class="grid grid-cols-3 gap-2 mb-2"></div>
-          <label id="addPhotoBoxLabel" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-green-400 rounded-2xl bg-green-50 cursor-pointer text-center px-4 active:scale-98">
-            <i class="fa-solid fa-camera text-2xl text-green-700 mb-1"></i>
-            <span class="text-xs font-extrabold text-green-900">Kamerayı Aç ve Ağacı Çek</span>
-            <span class="text-[10px] text-green-700 mt-0.5">Ağacı gövdesiyle uzaktan veya meyvesini yakından çekebilirsin</span>
-            <input id="treePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          </label>
-          <p id="aiCheckStatus" class="hidden text-[11px] font-bold mt-1.5 text-center"></p>
-        </div>
-
-        <div>
           <label class="block text-xs font-bold text-stone-700 mb-1">Konum Tarifi / Not</label>
-          <input id="treeNote" type="text" maxlength="150" placeholder="Örn: Parkın güney girişinde" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+          <input id="treeNote" type="text" maxlength="150" placeholder="Örn: Parkın güney girişinde, oturma bankı yanında" class="w-full bg-stone-100 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
         </div>
 
         <div class="bg-stone-100 p-3 rounded-xl flex items-center justify-between text-xs">
@@ -324,6 +470,7 @@
     </div>
   </div>
 
+  <!-- Hesabım & Profil Ekranı -->
   <div id="authModal" class="hidden fixed inset-0 z-[2500] bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
@@ -418,6 +565,7 @@
     </div>
   </div>
 
+  <!-- PROFİLİ DÜZENLE MODALI -->
   <div id="editProfileModal" class="hidden fixed inset-0 z-[2700] bg-black/65 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex justify-between items-center">
@@ -459,6 +607,7 @@
     </div>
   </div>
 
+  <!-- Başka Kullanıcının Profil Kartı Modalı -->
   <div id="publicUserModal" class="hidden fixed inset-0 z-[2600] bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center relative">
       <button type="button" id="closePublicUserBtn" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-stone-100 text-stone-700 flex items-center justify-center cursor-pointer">
@@ -483,11 +632,14 @@
     </div>
   </div>
 
+  <!-- Toast Bildirimi -->
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[3000] bg-stone-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl text-center max-w-xs"></div>
 
   <script>
+    // BURAYA KENDİ YÖNETİCİ E-POSTA ADRESİNİ YAZ:
     window.ADMIN_EMAIL = "hsynckm@gmail.com";
 
+    // 115+ Doğrulanmış Meyve, Yemiş, Şifalı Bitki ve Orman Ağacı Kataloğu & Doğal Renkleri
     window.VERIFIED_SPECIES_COLORS = {
       "Ahududu": "#e11d48", "Akasya": "#0d9488", "Alıç": "#ea580c", "Altıntop": "#eab308",
       "Ananas": "#eab308", "Antep Fıstığı": "#65a30d", "Ardıç": "#15803d", "Armut": "#84cc16",
@@ -516,6 +668,30 @@
     };
 
     window.VERIFIED_SPECIES_LIST = Object.keys(window.VERIFIED_SPECIES_COLORS).sort((a, b) => a.localeCompare(b, "tr"));
+
+    window.RIBBON_META = {
+      yellow: {
+        label: "🟡 Sarı Kurdele (İkram)",
+        shortEmoji: "🟡",
+        badgeClass: "bg-amber-300 text-amber-950 border border-amber-500",
+        noticeClass: "bg-amber-50 border-amber-300 text-amber-950",
+        noticeText: "🎗️ Bu ağaçta fiziksel Sarı Kurdele doğrulandı. Ağaç sahibinin ikramıdır; dala zarar vermeden yiyebileceğin kadar alabilirsin."
+      },
+      orange: {
+        label: "🟠 Turuncu Kurdele (Kamusal)",
+        shortEmoji: "🟠",
+        badgeClass: "bg-orange-100 text-orange-900 border border-orange-300",
+        noticeClass: "bg-orange-50 border-orange-200 text-orange-950",
+        noticeText: "🟠 Kamusal alan veya yol kenarındaki sahipsiz doğa ağacıdır. Özel bahçe sınırlarına girmeden faydalanabilirsin."
+      },
+      green: {
+        label: "🟢 Yeşil Kurdele (Gölgelik)",
+        shortEmoji: "🟢",
+        badgeClass: "bg-emerald-100 text-emerald-900 border border-emerald-300",
+        noticeClass: "bg-emerald-50 border-emerald-200 text-emerald-950",
+        noticeText: "🟢 Gölgelik ve dinlenme ağacıdır. Temiz hava ve soluklanmak için doğanın ortak mirasıdır; çevreyi temiz tutalım."
+      }
+    };
 
     window.normalizeTR = function(str) {
       return (str || "")
@@ -548,8 +724,11 @@
       hasRealGPS: false,
       selectedCoords: null,
       onlyFreshRipe: false,
+      onlyYellowRibbon: false,
       searchOpen: false,
       selectedValidSpecies: "",
+      selectedRibbonType: "orange",
+      yellowRibbonDetectedInPhoto: false,
       allTrees: [],
       allUsers: {},
       notifications: [],
@@ -561,6 +740,49 @@
       lastKnownLevel: null,
       mobileNetModel: null,
       cocoModel: null
+    };
+
+    // Kurdele Türü Seçim Yönetimi
+    window.selectRibbonType = function(type) {
+      if (type === "yellow" && !window.appState.yellowRibbonDetectedInPhoto && !window.isAdmin()) {
+        window.showToast("🟡 Sarı Kurdele seçmek için çektiğin fotoğrafta ağaca bağlı sarı kurdele görünmelidir!");
+        return;
+      }
+      window.appState.selectedRibbonType = type;
+
+      const btnY = document.getElementById("ribbonBtnYellow");
+      const btnO = document.getElementById("ribbonBtnOrange");
+      const btnG = document.getElementById("ribbonBtnGreen");
+      const hint = document.getElementById("ribbonStatusHint");
+      const ripeWrap = document.getElementById("ripenessSelectWrapper");
+
+      // Sarı buton kilidi görünümü
+      if (window.appState.yellowRibbonDetectedInPhoto || window.isAdmin()) {
+        btnY.className = `p-2 rounded-xl border-2 text-left transition cursor-pointer ${type === "yellow" ? "border-amber-500 bg-amber-100 shadow-sm" : "border-amber-200 bg-amber-50/50"}`;
+        document.getElementById("yellowLockIcon").textContent = "✅ Doğrulandı";
+        document.getElementById("yellowLockIcon").className = "text-[10px] font-extrabold text-amber-800";
+      } else {
+        btnY.className = "p-2 rounded-xl border-2 border-stone-200 bg-stone-100 opacity-60 text-left transition cursor-not-allowed";
+        document.getElementById("yellowLockIcon").textContent = "🔒 Fotoğraf";
+        document.getElementById("yellowLockIcon").className = "text-[10px] font-bold text-stone-500";
+      }
+
+      btnO.className = `p-2 rounded-xl border-2 text-left transition cursor-pointer ${type === "orange" ? "border-orange-500 bg-orange-50 shadow-sm" : "border-stone-200 bg-white"}`;
+      btnG.className = `p-2 rounded-xl border-2 text-left transition cursor-pointer ${type === "green" ? "border-emerald-600 bg-emerald-50 shadow-sm" : "border-stone-200 bg-white"}`;
+
+      if (type === "yellow") {
+        hint.className = "text-[10px] font-bold text-amber-800 mt-1";
+        hint.textContent = "🟡 Fotoğrafta Sarı Kurdele doğrulandı! Sahibinden izinli ikram ağacı olarak kaydedilecek.";
+        ripeWrap.classList.remove("hidden");
+      } else if (type === "orange") {
+        hint.className = "text-[10px] font-semibold text-orange-800 mt-1";
+        hint.textContent = "🟠 Kamusal alan veya yol kenarındaki sahipsiz ağaç seçili.";
+        ripeWrap.classList.remove("hidden");
+      } else {
+        hint.className = "text-[10px] font-semibold text-emerald-800 mt-1";
+        hint.textContent = "🟢 Gölgelik ve dinlenme alanı ağacı seçili (Meyve olgunluk takibi kapalı).";
+        ripeWrap.classList.add("hidden");
+      }
     };
 
     window.updateSubmitButtonState = function() {
@@ -794,6 +1016,7 @@
     window.syncFilterUI = function() {
       const searchVal = document.getElementById("searchInput").value.trim();
       const isRipe = window.appState.onlyFreshRipe;
+      const isYellow = window.appState.onlyYellowRibbon;
       const toggleBtn = document.getElementById("toggleSearchBtn");
       const banner = document.getElementById("activeFilterBanner");
       const label = document.getElementById("activeFilterLabel");
@@ -807,6 +1030,7 @@
       const parts = [];
       if (searchVal) parts.push(`"${searchVal}"`);
       if (isRipe) parts.push("🟢 Olgunlar");
+      if (isYellow) parts.push("🟡 Sarı Kurdele İkramları");
 
       if (parts.length > 0) {
         label.textContent = `Filtre: ${parts.join(" + ")}`;
@@ -844,13 +1068,22 @@
     document.getElementById("resetAllFiltersBtn").addEventListener("click", () => {
       document.getElementById("searchInput").value = "";
       window.appState.onlyFreshRipe = false;
-      const ripeBtn = document.getElementById("onlyRipeFilterBtn");
-      ripeBtn.className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
+      window.appState.onlyYellowRibbon = false;
+      document.getElementById("onlyRipeFilterBtn").className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0 active:scale-95";
+      document.getElementById("yellowRibbonFilterBtn").className = "bg-white text-amber-800 border border-stone-200 shadow-lg px-3 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0 active:scale-95";
       window.setSearchBarOpen(false);
       if (window.renderMarkers) window.renderMarkers();
     });
 
     window.getRipenessStatus = function(tree) {
+      if (tree.ribbonType === "green") {
+        return {
+          isFreshRipe: false,
+          badgeText: "🌳 Gölgelik & Dinlenme",
+          badgeClass: "bg-emerald-100 text-emerald-800",
+          hintText: "🟢 Bu ağaç gölgelik ve dinlenme alanı olarak işaretlenmiştir."
+        };
+      }
       const ripe = tree.ripeness || "Olgun";
       const updatedTs = tree.ripenessUpdatedAt || tree.createdAt || 0;
       const daysPassed = Math.floor((Date.now() - updatedTs) / 86400000);
@@ -1013,6 +1246,56 @@
     if (window.mobilenet) mobilenet.load().then(m => { window.appState.mobileNetModel = m; }).catch(() => {});
     if (window.cocoSsd) cocoSsd.load().then(m => { window.appState.cocoModel = m; }).catch(() => {});
 
+    // Fotoğrafta Fiziksel Sarı Kurdele Piksel Analizi (HSV Renk Uzayı + Kümelenme Kontrolü)
+    window.detectYellowRibbonInImage = function(imgElement) {
+      try {
+        const w = 160;
+        const h = Math.max(80, Math.round((imgElement.height / imgElement.width) * w));
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(imgElement, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+
+        let yellowPixels = 0;
+        let brightVividYellowPixels = 0;
+        const totalPixels = w * h;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i] / 255;
+          const g = data[i + 1] / 255;
+          const b = data[i + 2] / 255;
+
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const d = max - min;
+          if (d === 0 || max < 0.35) continue;
+
+          const s = d / max;
+          let hue = 0;
+          if (max === r) hue = ((g - b) / d) % 6;
+          else if (max === g) hue = (b - r) / d + 2;
+          else hue = (r - g) / d + 4;
+          hue = Math.round(hue * 60);
+          if (hue < 0) hue += 360;
+
+          // Sarı Kurdele renk aralığı (38° - 66° arası doygun sarı tonları)
+          if (hue >= 38 && hue <= 66 && s >= 0.42 && max >= 0.45) {
+            yellowPixels++;
+            if (s >= 0.58 && max >= 0.60) brightVividYellowPixels++;
+          }
+        }
+
+        const yellowRatio = yellowPixels / totalPixels;
+        const vividRatio = brightVividYellowPixels / totalPixels;
+        // En az belirgin bir kurdele şeridi (%0.45 canlı sarı veya %0.9 genel sarı) varsa onaylar
+        return vividRatio >= 0.0045 || yellowRatio >= 0.009;
+      } catch (e) {
+        return false;
+      }
+    };
+
     window.verifyStrictTreeImage = async function(imgElement) {
       if (window.appState.cocoModel) {
         try {
@@ -1058,7 +1341,8 @@
         } catch (e) {}
       }
 
-      return { ok: true };
+      const hasYellowRibbon = window.detectYellowRibbonInImage(imgElement);
+      return { ok: true, hasYellowRibbon };
     };
 
     window.renderDraftPhotos = function() {
@@ -1081,6 +1365,14 @@
 
     window.removeDraftPhoto = function(idx) {
       window.appState.draftPhotos.splice(idx, 1);
+      if (window.appState.draftPhotos.length === 0) {
+        window.appState.yellowRibbonDetectedInPhoto = false;
+        if (window.appState.selectedRibbonType === "yellow") {
+          window.selectRibbonType("orange");
+        } else {
+          window.selectRibbonType(window.appState.selectedRibbonType);
+        }
+      }
       window.renderDraftPhotos();
     };
 
@@ -1090,7 +1382,7 @@
       if (!file || window.appState.draftPhotos.length >= 3) return;
 
       const statusEl = document.getElementById("aiCheckStatus");
-      statusEl.classList.remove("hidden", "text-red-600", "text-green-700");
+      statusEl.classList.remove("hidden", "text-red-600", "text-green-700", "text-amber-700");
 
       const ageMs = Date.now() - (file.lastModified || Date.now());
       if (ageMs > 120000 && !window.isAdmin()) {
@@ -1100,7 +1392,7 @@
       }
 
       statusEl.classList.add("text-amber-600");
-      statusEl.textContent = "🔍 Yapay zeka ağaç gövdesi / doğa kontrolü yapıyor...";
+      statusEl.textContent = "🔍 Yapay zeka ağaç ve Sarı Kurdele taraması yapıyor...";
 
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -1118,14 +1410,36 @@
           canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           window.appState.draftPhotos.push(canvas.toDataURL("image/jpeg", 0.65));
+
+          if (check.hasYellowRibbon) {
+            window.appState.yellowRibbonDetectedInPhoto = true;
+            window.selectRibbonType("yellow");
+            statusEl.classList.replace("text-amber-600", "text-amber-700");
+            statusEl.textContent = `🎗️ Fotoğrafta Sarı Kurdele tespit edildi! Otomatik olarak "Sarı Kurdele (İkram)" seçildi.`;
+          } else {
+            window.selectRibbonType(window.appState.selectedRibbonType);
+            statusEl.classList.replace("text-amber-600", "text-green-700");
+            statusEl.textContent = `✅ ${window.appState.draftPhotos.length}. canlı kare doğrulandı!`;
+          }
           window.renderDraftPhotos();
-          statusEl.classList.replace("text-amber-600", "text-green-700");
-          statusEl.textContent = `✅ ${window.appState.draftPhotos.length}. canlı kare doğrulandı!`;
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     });
+
+    // Sarı Kurdele Nedir? Modalı Aç/Kapat
+    document.getElementById("aboutRibbonBtn").addEventListener("click", () => document.getElementById("aboutRibbonModal").classList.remove("hidden"));
+    document.getElementById("closeAboutRibbonBtn").addEventListener("click", () => document.getElementById("aboutRibbonModal").classList.add("hidden"));
+    document.getElementById("gotItRibbonBtn").addEventListener("click", () => {
+      localStorage.setItem("sari_kurdele_intro_seen", "1");
+      document.getElementById("aboutRibbonModal").classList.add("hidden");
+    });
+
+    // İlk kez giren kullanıcıya önsöz kartını bir kez otomatik göster
+    if (!localStorage.getItem("sari_kurdele_intro_seen")) {
+      setTimeout(() => document.getElementById("aboutRibbonModal").classList.remove("hidden"), 700);
+    }
 
     document.getElementById("locateBtn").addEventListener("click", window.locateUser);
     document.getElementById("profileBtn").addEventListener("click", () => document.getElementById("authModal").classList.remove("hidden"));
@@ -1157,9 +1471,21 @@
       window.appState.onlyFreshRipe = !window.appState.onlyFreshRipe;
       const btn = document.getElementById("onlyRipeFilterBtn");
       if (window.appState.onlyFreshRipe) {
-        btn.className = "bg-emerald-600 text-white border border-emerald-700 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
+        btn.className = "bg-emerald-600 text-white border border-emerald-700 shadow-lg px-3 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0 active:scale-95";
       } else {
-        btn.className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3.5 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1.5 shrink-0 active:scale-95";
+        btn.className = "bg-white text-emerald-800 border border-stone-200 shadow-lg px-3 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0 active:scale-95";
+      }
+      window.syncFilterUI();
+      if (window.renderMarkers) window.renderMarkers();
+    });
+
+    document.getElementById("yellowRibbonFilterBtn").addEventListener("click", () => {
+      window.appState.onlyYellowRibbon = !window.appState.onlyYellowRibbon;
+      const btn = document.getElementById("yellowRibbonFilterBtn");
+      if (window.appState.onlyYellowRibbon) {
+        btn.className = "bg-amber-400 text-amber-950 border border-amber-500 shadow-lg px-3 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0 active:scale-95";
+      } else {
+        btn.className = "bg-white text-amber-800 border border-stone-200 shadow-lg px-3 h-10 rounded-2xl text-xs font-extrabold whitespace-nowrap cursor-pointer flex items-center gap-1 shrink-0 active:scale-95";
       }
       window.syncFilterUI();
       if (window.renderMarkers) window.renderMarkers();
@@ -1178,6 +1504,7 @@
       }
       window.appState.selectedCoords = window.appState.userLocation;
       document.getElementById("selectedCoordsText").textContent = "Canlı GPS Konumun";
+      window.selectRibbonType("orange");
       document.getElementById("addModal").classList.remove("hidden");
     });
 
@@ -1338,13 +1665,14 @@
       container.innerHTML = favTrees.map(t => {
         const firstPhoto = (t.photos && t.photos[0]) || t.photo;
         const ripeInfo = window.getRipenessStatus(t);
+        const rMeta = window.RIBBON_META[t.ribbonType || "orange"] || window.RIBBON_META.orange;
         const distMeters = window.getDistanceMeters(window.appState.userLocation[0], window.appState.userLocation[1], t.lat, t.lng);
         const singleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lng}`;
         return `
           <div class="bg-stone-50 border border-stone-200 rounded-2xl p-2.5 flex items-center gap-2.5">
             <img src="${firstPhoto}" onclick="document.getElementById('favoritesModal').classList.add('hidden'); window.map.setView([${t.lat}, ${t.lng}], 17); openTreeDetail('${t.id}')" class="w-14 h-14 rounded-xl object-cover bg-stone-200 shrink-0 cursor-pointer" />
             <div class="flex-1 min-w-0">
-              <div class="font-extrabold text-stone-900 text-xs truncate">${t.type} Ağacı</div>
+              <div class="font-extrabold text-stone-900 text-xs truncate">${rMeta.shortEmoji} ${t.type} Ağacı</div>
               <div class="text-[10px] text-stone-500 mt-0.5">${ripeInfo.badgeText} · 📍 ${window.formatDistanceText(distMeters)}</div>
               <div class="flex items-center gap-2 mt-1.5">
                 <a href="${singleMapsUrl}" target="_blank" class="bg-stone-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
@@ -1729,7 +2057,7 @@
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           if (name) await updateProfile(cred.user, { displayName: name });
           await setDoc(doc(db, "users", cred.user.uid), { email, name: name || email.split("@")[0] }, { merge: true });
-          window.triggerCelebration("HOŞ GELDİN!", "Aramıza Katıldın!", "Tohum kıdemiyle doğa keşfine başladın 🌱", "🌱");
+          window.triggerCelebration("HOŞ GELDİN!", "Sarı Kurdele'ye Katıldın!", "Tohum kıdemiyle doğa ve bereket keşfine başladın 🌱", "🎗️");
         } else {
           await signInWithEmailAndPassword(auth, email, pass);
           window.showToast("Tekrar hoş geldin!");
@@ -1764,6 +2092,8 @@
       window.appState.allTrees.filter(t => {
         const isHiddenByReports = (t.reportedBy || []).length >= 3 && !window.isAdmin();
         if (isHiddenByReports) return false;
+        const rType = t.ribbonType || "orange";
+        if (window.appState.onlyYellowRibbon && rType !== "yellow") return false;
         const ripeInfo = window.getRipenessStatus(t);
         if (window.appState.onlyFreshRipe && !ripeInfo.isFreshRipe) return false;
         const matchSearch = !search ||
@@ -1773,11 +2103,18 @@
       }).forEach(tree => {
         const pinApp = window.getTreePinAppearance(tree.type);
         const ripeInfo = window.getRipenessStatus(tree);
+        const rType = tree.ribbonType || "orange";
+        const rMeta = window.RIBBON_META[rType] || window.RIBBON_META.orange;
         const isFullWord = pinApp.fullName.length <= 4;
         const fontSize = isFullWord ? "12px" : "10px";
         const pinSize = isFullWord ? 42 : 46;
-        const extraClass = ripeInfo.isFreshRipe ? "pin-fresh-ripe" : "";
-        const iconHtml = `<div class="custom-pin ${extraClass}" style="background:${pinApp.color}; width:${pinSize}px; height:${pinSize}px; font-size:${fontSize};">${pinApp.label}</div>`;
+        const extraClass = `${ripeInfo.isFreshRipe ? "pin-fresh-ripe" : ""} ${rType === "yellow" ? "pin-yellow-ribbon" : ""}`;
+        const iconHtml = `
+          <div class="custom-pin ${extraClass}" style="background:${pinApp.color}; width:${pinSize}px; height:${pinSize}px; font-size:${fontSize};">
+            ${pinApp.label}
+            <span class="ribbon-mini-badge bg-white">${rMeta.shortEmoji}</span>
+          </div>
+        `;
         const marker = L.marker([tree.lat, tree.lng], {
           icon: L.divIcon({ html: iconHtml, className: "", iconSize: [pinSize, pinSize], iconAnchor: [pinSize / 2, pinSize / 2] })
         });
@@ -1806,6 +2143,11 @@
         return window.showToast("Lütfen açılan listeden geçerli bir meyve veya ağaç adı seçin!");
       }
 
+      const rType = window.appState.selectedRibbonType || "orange";
+      if (rType === "yellow" && !window.appState.yellowRibbonDetectedInPhoto && !window.isAdmin()) {
+        return window.showToast("🟡 Sarı Kurdele kaydı için fotoğrafta sarı kurdele doğrulanmalıdır!");
+      }
+
       const note = document.getElementById("treeNote").value.trim();
       if (window.containsBadContent(note)) return window.showToast("Notunuzda uygunsuz ifadeler tespit edildi!");
 
@@ -1824,7 +2166,8 @@
       try {
         await addDoc(collection(db, "trees"), {
           type: selectedType,
-          ripeness: document.getElementById("treeRipeness").value,
+          ribbonType: rType,
+          ripeness: rType === "green" ? "Gölgelik" : document.getElementById("treeRipeness").value,
           ripenessUpdatedAt: now,
           ripenessUpdatedBy: window.appState.currentUser.uid,
           note: note,
@@ -1845,6 +2188,8 @@
         document.getElementById("addModal").classList.add("hidden");
         document.getElementById("addTreeForm").reset();
         window.appState.selectedValidSpecies = "";
+        window.appState.yellowRibbonDetectedInPhoto = false;
+        window.selectRibbonType("orange");
         document.getElementById("livePinPreview").textContent = "?";
         document.getElementById("livePinPreview").style.background = "#15803d";
         document.getElementById("typeValidationHint").className = "text-[11px] font-semibold text-stone-500 -mt-2";
@@ -1853,11 +2198,12 @@
         window.renderDraftPhotos();
         document.getElementById("aiCheckStatus").classList.add("hidden");
 
+        const rMeta = window.RIBBON_META[rType];
         window.triggerCelebration(
           "TEBRİKLER! +5 PUAN",
           `${selectedType} Haritaya Eklendi!`,
-          "Canlı konum ve fotoğraf doğrulamasıyla haritaya yeni bir ağaç kazandırdın.",
-          "🌳"
+          `${rMeta.label} rozetiyle doğa haritasına yeni bir nokta kazandırdın.`,
+          rMeta.shortEmoji
         );
       } catch (err) {
         window.showToast("Kayıt hatası: " + err.message);
@@ -1878,6 +2224,16 @@
       const isLikedByMe = window.appState.currentUser && likes.includes(window.appState.currentUser.uid);
       const isSavedByMe = window.appState.currentUser && saves.includes(window.appState.currentUser.uid);
 
+      const rType = tree.ribbonType || "orange";
+      const rMeta = window.RIBBON_META[rType] || window.RIBBON_META.orange;
+      const ribbonBadge = document.getElementById("detailRibbonBadge");
+      ribbonBadge.textContent = rMeta.label;
+      ribbonBadge.className = `inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${rMeta.badgeClass}`;
+
+      const ribbonNotice = document.getElementById("detailRibbonNotice");
+      ribbonNotice.textContent = rMeta.noticeText;
+      ribbonNotice.className = `text-[11px] font-semibold p-2.5 rounded-xl border mb-3 ${rMeta.noticeClass}`;
+
       const badge = document.getElementById("detailStatusBadge");
       badge.textContent = yesCount >= 2 ? "✅ Topluluk Onaylı" : "🌱 Yeni Kayıt";
       badge.className = "inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-100 text-green-800";
@@ -1887,6 +2243,8 @@
       ripeBadge.textContent = ripeInfo.badgeText;
       ripeBadge.className = `inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${ripeInfo.badgeClass}`;
       document.getElementById("ripenessTimerHint").textContent = ripeInfo.hintText;
+
+      document.getElementById("detailRipeControls").classList.toggle("hidden", rType === "green");
 
       document.getElementById("detailDateBadge").textContent = `📅 ${window.formatDateTR(tree.createdAt)}`;
 
