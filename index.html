@@ -67,12 +67,11 @@
 
   <!-- Sade, Mobil Ekrana Tam Oturan Üst Menü -->
   <div class="fixed top-0 left-0 right-0 z-[1000] p-3 pointer-events-none flex flex-col gap-2">
-    <!-- 1. Satır: Sol Üstte Kurdele Marka Rozeti, Sağ Üstte İkonlar & Kullanıcı Profili -->
+    <!-- 1. Satır: En Sol Üstte Menü (☰), Sağ Üstte İkonlar & Kullanıcı Profili -->
     <div class="flex items-center justify-between gap-1.5 pointer-events-auto max-w-xl mx-auto w-full">
-      <div class="bg-stone-950/90 text-amber-400 shadow-lg rounded-2xl px-3 h-10 border border-amber-400/50 flex items-center gap-1.5 text-xs font-black shrink-0">
-        <span class="ribbon-svg-slot" data-color="#facc15" data-size="18"></span>
-        <span class="tracking-tight">Sarı Kurdele</span>
-      </div>
+      <button type="button" id="openGameMenuBtn" title="Menü & Ayarlar" class="bg-stone-950 hover:bg-stone-900 text-amber-400 shadow-lg rounded-2xl w-10 h-10 border border-amber-400/60 flex items-center justify-center active:scale-95 cursor-pointer shrink-0">
+        <i class="fa-solid fa-bars text-base"></i>
+      </button>
 
       <div class="flex items-center gap-1.5">
         <button type="button" id="leaderboardBtn" title="Liderlik Tablosu" class="bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-amber-500 active:scale-95 cursor-pointer shrink-0">
@@ -92,13 +91,13 @@
         <button type="button" id="profileBtn" class="bg-white shadow-lg rounded-2xl px-2.5 py-1.5 h-10 border border-stone-200 flex items-center gap-1.5 text-xs font-bold text-stone-800 active:scale-95 cursor-pointer relative shrink-0">
           <img id="topBarAvatar" class="hidden w-6 h-6 rounded-full object-cover border border-green-600 bg-green-50" />
           <span id="userRankIcon">👤</span>
-          <span id="userBadgeText" class="max-w-[78px] truncate">Giriş</span>
+          <span id="userBadgeText" class="max-w-[90px] truncate">Giriş</span>
           <span id="adminAlertDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
         </button>
       </div>
     </div>
 
-    <!-- 2. Satır: Büyüteç Arama + Kurdele Seçici + Sağda Oyun Tarzı Menü (☰) -->
+    <!-- 2. Satır: Büyüteç Arama + Kurdele Seçici -->
     <div class="flex items-center gap-1.5 pointer-events-auto max-w-xl mx-auto w-full relative">
       <button type="button" id="toggleSearchBtn" title="Ağaç veya Meyve Ara" class="bg-white shadow-lg rounded-2xl w-10 h-10 border border-stone-200 flex items-center justify-center text-green-700 active:scale-95 cursor-pointer shrink-0">
         <i id="searchToggleIcon" class="fa-solid fa-magnifying-glass text-sm"></i>
@@ -147,11 +146,6 @@
           <i class="fa-solid fa-circle-xmark"></i>
         </button>
       </div>
-
-      <!-- Oyun Tarzı Merkez Menü Butonu (☰) -->
-      <button type="button" id="openGameMenuBtn" title="Menü & Ayarlar" class="ml-auto bg-stone-950 hover:bg-stone-900 text-amber-400 shadow-lg rounded-2xl w-10 h-10 border border-amber-400/60 flex items-center justify-center active:scale-95 cursor-pointer shrink-0">
-        <i class="fa-solid fa-bars text-base"></i>
-      </button>
     </div>
 
     <!-- Ana Ekran Arama Otomatik Tamamlama Listesi -->
@@ -269,7 +263,7 @@
             <span class="text-[11px] font-black text-amber-400 uppercase tracking-wider">Yapımcı & Vizyon</span>
             <span class="text-[10px] bg-stone-800 text-stone-400 px-2 py-0.5 rounded-full font-bold">v2.0</span>
           </div>
-          <div class="text-xs font-extrabold text-white">Hüseyin Çakmak</div>
+          <div class="text-xs font-extrabold text-white">Hüseyin Çakım</div>
           <p class="text-[11px] text-stone-400 leading-relaxed">
             Dalında kalan meyveleri israftan kurtarmak, doğanın ortak mirasını haritalamak ve paylaşım kültürünü büyütmek için tasarlandı.
           </p>
@@ -425,7 +419,6 @@
       <div class="mb-3">
         <div class="relative rounded-2xl overflow-hidden bg-stone-200 border border-stone-200">
           <img id="detailImg" src="" alt="Ağaç" class="w-full h-56 object-cover block" />
-          <!-- Yarı Saydam Kurdele Mührü (Fotoğrafın sol üst köşesinde) -->
           <div id="photoRibbonWatermark" title="Kurdele Bilgisini Gör" class="absolute top-2.5 left-2.5 pointer-events-auto cursor-pointer opacity-80 hover:opacity-100 transition drop-shadow-md"></div>
         </div>
         <div id="detailGalleryThumbs" class="flex gap-2 mt-2"></div>
@@ -828,7 +821,6 @@
         this.stopMusic();
         if (!this.musicEnabled) return;
         this.ensureCtx();
-        // Sakin pentatonik doğa melodisi (C major pentatonic)
         const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66];
         const playStep = () => {
           if (!this.musicEnabled) return;
@@ -863,7 +855,6 @@
       }
     };
 
-    // iOS Safari ilk dokunuşta ses motorunu uyandır
     document.addEventListener("pointerdown", () => {
       window.SoundEngine.ensureCtx();
       if (window.SoundEngine.musicEnabled && !window.SoundEngine.musicTimer) {
@@ -917,15 +908,10 @@
     // Fiyonklu, Kıvrımlı Gerçek Kurdele Vektör İkonu
     window.getRibbonSvgHtml = function(color, size = 20) {
       return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="inline-block shrink-0">
-        <!-- Sol Fiyonk Kanadı -->
         <path d="M29 26C21 15 8 14 7 24C6 33 19 34 29 29Z" fill="${color}" stroke="rgba(0,0,0,0.28)" stroke-width="2" stroke-linejoin="round"/>
-        <!-- Sağ Fiyonk Kanadı -->
         <path d="M35 26C43 15 56 14 57 24C58 33 45 34 35 29Z" fill="${color}" stroke="rgba(0,0,0,0.28)" stroke-width="2" stroke-linejoin="round"/>
-        <!-- Sol Kurdele Kuyruğu -->
         <path d="M28 30C22 40 16 49 12 56L20 53L24 58C27 49 30 39 31 31Z" fill="${color}" stroke="rgba(0,0,0,0.28)" stroke-width="2" stroke-linejoin="round"/>
-        <!-- Sağ Kurdele Kuyruğu -->
         <path d="M36 30C42 40 48 49 52 56L44 53L40 58C37 49 34 39 33 31Z" fill="${color}" stroke="rgba(0,0,0,0.28)" stroke-width="2" stroke-linejoin="round"/>
-        <!-- Orta Düğüm -->
         <rect x="27" y="23" width="10" height="10" rx="4" fill="${color}" stroke="rgba(0,0,0,0.32)" stroke-width="2"/>
       </svg>`;
     };
@@ -936,7 +922,6 @@
       el.innerHTML = window.getRibbonSvgHtml(color, size);
     });
 
-    // Kaşif Sicil Kodu Üretici (#1001 - #9999 arası tutarlı benzersiz kod)
     window.getExplorerCode = function(uid, userDoc) {
       if (userDoc && userDoc.explorerCode) return userDoc.explorerCode;
       if (!uid) return "#1001";
@@ -949,7 +934,6 @@
       return `#${num}`;
     };
 
-    // 115+ Doğrulanmış Meyve, Yemiş, Şifalı Bitki ve Orman Ağacı Kataloğu
     window.VERIFIED_SPECIES_COLORS = {
       "Ahududu": "#e11d48", "Akasya": "#0d9488", "Alıç": "#ea580c", "Altıntop": "#eab308",
       "Ananas": "#eab308", "Antep Fıstığı": "#65a30d", "Ardıç": "#15803d", "Armut": "#84cc16",
@@ -1770,7 +1754,6 @@
       reader.readAsDataURL(file);
     });
 
-    // Oyun Tarzı Merkez Menü (☰) Aç/Kapat ve İç Kontroller
     document.getElementById("openGameMenuBtn").addEventListener("click", () => {
       window.SoundEngine.playTap();
       document.getElementById("gameMenuModal").classList.remove("hidden");
@@ -1796,7 +1779,6 @@
       window.showToast(`Kaşif kodun (${code}) panoya kopyalandı!`);
     });
 
-    // Üye / Arkadaş Arama (# Kodu veya İsim ile)
     document.getElementById("memberSearchInput").addEventListener("input", (e) => {
       const raw = e.target.value.trim();
       const box = document.getElementById("memberSearchResults");
@@ -2633,7 +2615,6 @@
       ribbonBadge.innerHTML = `${window.getRibbonSvgHtml(rMeta.hex, 15)} <span>${rMeta.label}</span>`;
       ribbonBadge.className = `inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${rMeta.badgeClass}`;
 
-      // Fotoğrafın sol üst köşesine yarı saydam fiyonklu kurdele filigranı yerleştir
       const watermarkEl = document.getElementById("photoRibbonWatermark");
       watermarkEl.innerHTML = window.getRibbonSvgHtml(rMeta.hex, 54);
       watermarkEl.onclick = () => {
